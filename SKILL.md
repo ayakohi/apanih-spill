@@ -30,7 +30,7 @@ python -m yt_dlp --version
 
 - The first line prints `9edb039`. When it prints another commit, stop and ask the user before running `git -C ~/.apanih/engine checkout 9edb039`.
 - The second line prints nothing (the engine is unchanged). When the second prints anything, stop and tell the user the engine copy was modified. If the engine folder is missing, clone it: `git clone https://github.com/SolanceLab/apanih.git ~/.apanih/engine && git -C ~/.apanih/engine checkout 9edb039`. Ask the user before cloning.
-- The third line prints a version. If yt-dlp is missing, ask the user, then install it with `python -m pip install --user yt-dlp`.
+- The third line prints a version. If yt-dlp is missing, ask the user, then install it with `python -m pip install --user "yt-dlp[curl-cffi]"` (the extra lets yt-dlp read TikTok).
 
 ## 1. Mode and privacy
 

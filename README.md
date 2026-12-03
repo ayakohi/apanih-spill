@@ -9,7 +9,7 @@ It runs [Apanih](https://github.com/SolanceLab/apanih) by House of Solance, unch
 ## Setup (Windows)
 
 - Node 22 or newer, Python, Git Bash.
-- `python -m pip install --user yt-dlp`
+- `python -m pip install --user "yt-dlp[curl-cffi]"` (the extra lets yt-dlp read TikTok)
 - `git clone https://github.com/SolanceLab/apanih.git ~/.apanih/engine && git -C ~/.apanih/engine checkout 9edb039`
 
 `win-launch.mjs` runs the engine on Windows: Apanih starts `npx` without a shell, and Windows only has `npx.cmd`, so the launcher points that one call at npm's own `npx-cli.js`. Apanih's code stays unchanged.

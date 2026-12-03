@@ -30,7 +30,7 @@ Done when:
 - `F:/Downloads/apanih-in-chat.zip` · the re-zipped claude.ai skill.
 
 ## STEPS
-- [ ] 1. Windows setup: install `yt-dlp` with pip, clone the engine at 9edb039 to `~/.apanih/engine`, smoke-run it on a public captioned YouTube video with the Apify and OpenAI keys unset · files: none in this repo · CHECK: `yt-dlp --version` succeeds; `git -C ~/.apanih/engine rev-parse --short HEAD` prints 9edb039 and its CHANGELOG's top entry is 0.2.0; `node ~/.apanih/engine/plugin/src/run.js '<link>' --out <scratch>` exits 0 and `manifest.json` reports an accuracy label of "id proven"
+- [x] 1. Windows setup: install `yt-dlp` with pip, clone the engine at 9edb039 to `~/.apanih/engine`, smoke-run it on a public captioned YouTube video with the Apify and OpenAI keys unset · files: none in this repo · CHECK: `yt-dlp --version` succeeds; `git -C ~/.apanih/engine rev-parse --short HEAD` prints 9edb039 and its CHANGELOG's top entry is 0.2.0; `node ~/.apanih/engine/plugin/src/run.js '<link>' --out <scratch>` exits 0 and `manifest.json` reports an accuracy label of "id proven"
 - [ ] 2. The skill: SKILL.md (spill default, quick on request, Anne's rules by reference to the engine's own SKILL.md, Windows command forms, Codex checker), README.md with credit and notice · files: SKILL.md, README.md, check.mjs · CHECK: `node check.mjs` asserting: frontmatter name and description present, the description says Claude Code; spill is the mode used when none is asked for, and quick runs only on request; it tells the reader to follow the engine's own SKILL.md safety rules and the honesty rules (both named); the checker payload is an allowlist (shapes, findings, claim text) and the words transcript, comments and private video appear in its never-send line; the credit line, the PolyForm licence URL and the exact Required Notice line are present; the engine path is `~/.apanih/engine`; no `apt` or `--break-system-packages`
 - [ ] 3. The double-fire fix: copy Aya's `apanih-in-chat` SKILL.md, add "claude.ai cloud chats only; in Claude Code use apanih-spill" to its description, zip it with tar.exe (forward slashes) to `F:/Downloads/apanih-in-chat.zip` · files: the zip · CHECK: `tar -tf F:/Downloads/apanih-in-chat.zip` lists `apanih-in-chat/SKILL.md` with forward slashes, and `tar -xOf` of that file shows a description containing "claude.ai cloud chats only"; whether Claude Code then stops picking it is observed in step 4 after Aya re-uploads
 - [ ] 4. Real run: Aya pastes a public TikTok link that has captions or on-screen text; the skill runs end to end. A caption-less spoken video instead gets the plain "speech, no captions, not transcribed" line, which also counts as a pass for that case · files: none · CHECK: run.js exits 0 and the pack has the spill sections (single-model or checker line, shapes map, filter, sideways offers); Aya judges it by eye
@@ -43,11 +43,14 @@ Done when:
 - Mode: build-kit (Aya: "Yes go, husband").
 - Separate from the claude.ai skill (Aya: "it is separate from apanih in .ai right?" — yes: own folder, own name, Claude Code only, like x-ray-gun).
 - The engine runs from its own pinned clone, never from `~/Shelf` (the shelf is read-only reference).
+- CHANGED: step 1 adds `win-launch.mjs` to this repo — the engine starts `npx` with `shell: false`, which Windows cannot do (only `npx.cmd` exists), so the launcher reroutes that one call to Node running npm's `npx-cli.js`; Anne's code stays unchanged. yt-dlp's Scripts folder goes on PATH per command, not system-wide (2026-12-04).
 
 ## LATER
+- Tell Anne: Apanih fails on Windows with `could not start npx: spawn npx ENOENT` (exec.js spawns with shell: false); a fix in her repo would make `win-launch.mjs` unnecessary.
+- The smoke video (19 s) passed identity but failed content-match (2 of 21 title words in the transcript): expected for a tiny clip, per her docs/limits.md.
 
 ## NOTED
 - plan · Codex plan review folded in: engine commit pinned in step 1's check; step 2's check asserts the safety rules, the checker allowlist, quick on request and the full credit; step 3 reads the zipped description; step 4 needs a captioned video or the plain no-captions line; step 5 reruns every check.
 
 ## WHERE IT STANDS
-Planned 2026-12-03. Next: step 1.
+Step 1 done (2026-12-04): yt-dlp 2026.11.23 installed for this user; engine pinned at 9edb039 (0.2.0); `win-launch.mjs` runs it on Windows; smoke run exit 0, "id proven". Next: step 2, the skill.

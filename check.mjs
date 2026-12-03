@@ -1,0 +1,42 @@
+// Format check for the apanih-spill skill. Run from this folder: node check.mjs
+// It checks that the skill says what the plan promises; it does not run a video.
+import { readFileSync, existsSync } from 'node:fs';
+
+const NOTICE = 'Required Notice: Copyright (c) 2026 House of Solance (https://github.com/SolanceLab)';
+const LICENCE_URL = 'https://polyformproject.org/licenses/noncommercial/1.0.0';
+const fails = [];
+const need = (ok, what) => { if (!ok) fails.push(what); };
+
+for (const f of ['SKILL.md', 'README.md']) need(existsSync(f), `${f} exists`);
+if (fails.length) { console.error('FAIL\n- ' + fails.join('\n- ')); process.exit(1); }
+
+const lf = (text) => text.replace(/\r\n/g, '\n');
+const skill = lf(readFileSync('SKILL.md', 'utf8'));
+const readme = lf(readFileSync('README.md', 'utf8'));
+const front = skill.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+const desc = front.match(/^description:\s*(.+)$/m)?.[1] ?? '';
+
+need(/^name:\s*"?apanih-spill"?\s*$/m.test(front), 'frontmatter name is apanih-spill');
+need(/Claude Code/.test(desc), 'description says Claude Code');
+need(/spill is the default|default mode is spill|spill \(default\)/i.test(skill), 'spill is named as the default');
+need(/quick[^.\n]*only when (?:the user|she|they|Aya) asks|quick \(on request\)/i.test(skill), 'quick runs only on request');
+need(/plugin\/skills\/apanih\/SKILL\.md/.test(skill) && /Safety rules/.test(skill), "points at the engine's own SKILL.md safety rules");
+need(/Honesty rules/i.test(skill), 'carries the honesty rules');
+need(/Send the checker only:[^\n]*shapes[^\n]*findings[^\n]*claim text/i.test(skill), 'checker allowlist: shapes, findings, claim text');
+need(/Never send the checker[^\n]*transcript[^\n]*comments[^\n]*private video/i.test(skill), 'checker never-send line: transcript, comments, private video');
+need(/~\/\.apanih\/engine/.test(skill), 'engine path is ~/.apanih/engine');
+need(/rev-parse --short HEAD/.test(skill) && /9edb039/.test(skill) && /status --porcelain/.test(skill), 'setup checks the pinned commit and a clean engine');
+need(/node ~\/\.claude\/skills\/apanih-spill\/win-launch\.mjs/.test(skill), 'extract runs through the Windows launcher');
+need(/codex exec[^\n]*< ~\/\.apanih\/runs\/<name>\/checker-input\.md/.test(skill), 'the checker gets the allowlisted file on standard input');
+const order = ['raw shapes, unfiltered', 'the sideways offers', 'the filter, last'].map((w) => skill.indexOf(w));
+need(order.every((i) => i >= 0) && order[0] < order[1] && order[1] < order[2], 'pack order: raw shapes, sideways offers, filter last');
+need(!/\bapt(-get)?\s+install|--break-system-packages/.test(skill), 'no Linux-only install commands');
+for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
+  need(text.includes(NOTICE), `${name} carries the exact Required Notice line`);
+}
+need(readme.includes(LICENCE_URL), 'README links the PolyForm Noncommercial licence');
+need(/ayakohi and Cygnus/.test(readme), 'README credits ayakohi and Cygnus');
+need(/House of Solance/.test(readme) && /SolanceLab\/apanih/.test(readme), 'README credits Apanih by House of Solance');
+
+if (fails.length) { console.error('FAIL\n- ' + fails.join('\n- ')); process.exit(1); }
+console.log('check ok: skill and README say what the plan promises');

@@ -13,7 +13,8 @@ Paths used below:
 - Engine: `~/.apanih/engine` (Anne's code, unchanged, pinned at commit 9edb039).
 - Launcher: `~/.claude/skills/apanih-spill/win-launch.mjs`.
 - Work folder: `~/.apanih`. Run every command from there, so Apanih's settings and records live there.
-- Runs: `~/.apanih/runs/<name>`, one new folder per video.
+- Runs: `~/.apanih/runs/<name>`, one folder per video while it runs, cleared at the end (step 6).
+- Packs: `~/.apanih/packs/<date-time>-<name>.md`, the one file kept per video.
 - Apanih's own steps: `~/.apanih/engine/plugin/skills/apanih/SKILL.md`. Read it at the start of every run, and follow its **Safety rules** section throughout.
 
 Keep setup quiet.
@@ -111,4 +112,15 @@ Save the pack as `pack.md` in the run folder, then show it.
 
 Length: spill under about two phone screens; quick about one. Cut words, keep sections.
 
-Then follow step 6 of Apanih's SKILL.md to record the video, and stop. Start building only when the user asks.
+## 6. Keep the pack only
+
+Keep one file per video: the pack. Then clear the run folder, so nothing else piles up. Run this in Git Bash, like every command in this skill:
+
+```
+DEST="$HOME/.apanih/packs/$(date +%F-%H%M%S)-$NAME.md"
+mkdir -p ~/.apanih/packs && [ ! -e "$DEST" ] && cp "$HOME/.apanih/runs/$NAME/pack.md" "$DEST" && cmp -s "$HOME/.apanih/runs/$NAME/pack.md" "$DEST" && rm -rf "$HOME/.apanih/runs/$NAME"
+```
+
+Run it only after the pack is saved and shown. Skip Apanih's step 6 (its records log refuses to open on Windows). When the user asks to keep an idea, write it as a short note in `~/.apanih/ideas/` with the video link as its reason.
+
+Then stop. Start building only when the user asks.

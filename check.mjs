@@ -30,6 +30,7 @@ need(/node ~\/\.claude\/skills\/apanih-spill\/win-launch\.mjs/.test(skill), 'ext
 need(/codex exec[^\n]*< ~\/\.apanih\/runs\/<name>\/checker-input\.md/.test(skill), 'the checker gets the allowlisted file on standard input');
 const order = ['raw shapes, unfiltered', 'the sideways offers', 'the filter, last'].map((w) => skill.indexOf(w));
 need(order.every((i) => i >= 0) && order[0] < order[1] && order[1] < order[2], 'pack order: raw shapes, sideways offers, filter last');
+need(/cygpath -w "\$DEST"/.test(skill) && /SendUserFile/.test(skill), 'the kept pack is handed over with SendUserFile');
 need(!/\bapt(-get)?\s+install|--break-system-packages/.test(skill), 'no Linux-only install commands');
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
   need(text.includes(NOTICE), `${name} carries the exact Required Notice line`);

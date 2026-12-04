@@ -104,7 +104,7 @@ Follow step 5a of Apanih's SKILL.md: one fit verdict (ALREADY HAVE / BETTER / NE
 
 ## 5. The pack
 
-Save the pack as `pack.md` in the run folder, then show it.
+Save the pack as `pack.md` in the run folder. Show it in your reply after step 6 has kept it.
 
 - Always: what was watched · caveats (the accuracy label exactly; speech status; comments status) · claims (numbered, with times) · checked (confirmed / disputed / outdated / can't check, with primary sources).
 - Spill, in this order: the checker line (Codex's verdicts, or "single-model") · raw shapes, unfiltered (pitch · principle · only works if · breaks first · upkeep · tag, plus the lenses that bite) · the sideways offers · the filter, last.
@@ -118,9 +118,9 @@ Keep one file per video: the pack. Then clear the run folder, so nothing else pi
 
 ```
 DEST="$HOME/.apanih/packs/$(date +%F-%H%M%S)-$NAME.md"
-mkdir -p ~/.apanih/packs && [ ! -e "$DEST" ] && cp "$HOME/.apanih/runs/$NAME/pack.md" "$DEST" && cmp -s "$HOME/.apanih/runs/$NAME/pack.md" "$DEST" && rm -rf "$HOME/.apanih/runs/$NAME"
+mkdir -p ~/.apanih/packs && [ ! -e "$DEST" ] && cp "$HOME/.apanih/runs/$NAME/pack.md" "$DEST" && cmp -s "$HOME/.apanih/runs/$NAME/pack.md" "$DEST" && rm -rf "$HOME/.apanih/runs/$NAME" && cygpath -w "$DEST"
 ```
 
-Run it only after the pack is saved and shown. Skip Apanih's step 6 (its records log refuses to open on Windows). When the user asks to keep an idea, write it as a short note in `~/.apanih/ideas/` with the video link as its reason.
+Run it once the pack is saved. It prints the kept pack's Windows path. Hand that file to the user with SendUserFile (display "render"), and name only that kept path in your reply, since the run folder is gone. Skip Apanih's step 6 (its records log refuses to open on Windows). When the user asks to keep an idea, write it as a short note in `~/.apanih/ideas/` with the video link as its reason.
 
 Then stop. Start building only when the user asks.

@@ -31,6 +31,10 @@ need(/codex exec[^\n]*< ~\/\.apanih\/runs\/<name>\/checker-input\.md/.test(skill
 const order = ['raw shapes, unfiltered', 'the sideways offers', 'the filter, last'].map((w) => skill.indexOf(w));
 need(order.every((i) => i >= 0) && order[0] < order[1] && order[1] < order[2], 'pack order: raw shapes, sideways offers, filter last');
 need(/cygpath -w "\$DEST"/.test(skill) && /SendUserFile/.test(skill), 'the kept pack is handed over with SendUserFile');
+need(/^\. ~\/\.claude\/skills\/apanih-spill\/whisper-env\.sh\nmkdir -p ~\/\.apanih\/runs/m.test(skill), 'extract sources whisper-env.sh right before the engine runs');
+need(/whisper-ctranslate2\.exe" --version/.test(skill) && /uv tool install --python 3\.12 whisper-ctranslate2/.test(skill), 'setup checks and installs the light Whisper');
+const wenv = existsSync('whisper-env.sh') ? lf(readFileSync('whisper-env.sh', 'utf8')) : '';
+for (const v of ['WHISPER_BIN', 'WHISPER_MODEL=base', 'WHISPER_DEVICE=cpu', 'WHISPER_COMPUTE=int8']) need(wenv.includes(`export ${v}`), `whisper-env.sh exports ${v}`);
 need(!/\bapt(-get)?\s+install|--break-system-packages/.test(skill), 'no Linux-only install commands');
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
   need(text.includes(NOTICE), `${name} carries the exact Required Notice line`);

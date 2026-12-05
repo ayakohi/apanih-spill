@@ -27,11 +27,13 @@ Run in Git Bash:
 git -C ~/.apanih/engine rev-parse --short HEAD
 git -C ~/.apanih/engine status --porcelain
 python -m yt_dlp --version
+"$(cygpath -u "$(uv tool dir --bin)")/whisper-ctranslate2.exe" --version
 ```
 
 - The first line prints `9edb039`. When it prints another commit, stop and ask the user before running `git -C ~/.apanih/engine checkout 9edb039`.
 - The second line prints nothing (the engine is unchanged). When the second prints anything, stop and tell the user the engine copy was modified. If the engine folder is missing, clone it: `git clone https://github.com/SolanceLab/apanih.git ~/.apanih/engine && git -C ~/.apanih/engine checkout 9edb039`. Ask the user before cloning.
 - The third line prints a version. If yt-dlp is missing, ask the user, then install it with `python -m pip install --user "yt-dlp[curl-cffi]"` (the extra lets yt-dlp read TikTok).
+- The fourth line prints a version: the light local Whisper, which transcribes speech in videos with no captions. If it is missing, ask the user, then install it with `uv tool install --python 3.12 whisper-ctranslate2`. Without it, runs still work; caption-less speech stays untranscribed.
 
 ## 1. Mode and privacy
 
@@ -46,6 +48,7 @@ Set `LINK` (single quotes; replace a single quote inside it with `%27`) and `NAM
 LINK='https://...'
 NAME=run-1
 S="$(cygpath -u "$(python -c "import sysconfig;print(sysconfig.get_path('scripts','nt_user'))")")"
+. ~/.claude/skills/apanih-spill/whisper-env.sh
 mkdir -p ~/.apanih/runs && cd ~/.apanih && PATH="$S:$PATH" env -u OPENAI_API_KEY -u APANIH_APIFY_TOKEN -u APIFY_TOKEN node ~/.claude/skills/apanih-spill/win-launch.mjs "$LINK" --out "$HOME/.apanih/runs/$NAME"
 ```
 
@@ -61,7 +64,7 @@ Then add these:
 - **Primary sources first:** the tool's own repo, docs or changelog, or the official page.
 - **Still current:** when the video shows a tool, product or rule, read its current primary source and say whether anything changed since the video was made. A claim that was true when filmed and is outdated now is labelled outdated.
 - **Numbers as shown:** quote figures exactly as the screen or source gives them, with unit and scope.
-- **Speech, no captions:** when `transcript_check` says there is no usable speech but the frames show someone talking, say "speech, no captions, not transcribed" and work from the on-screen text only.
+- **Speech, no captions:** `whisper-env.sh` hands the engine the light Whisper, so caption-less speech is transcribed. When `transcript_check` still says there is no usable speech but the frames show someone talking, say "speech, no captions, not transcribed" and work from the on-screen text only.
 
 ## Honesty rules (always)
 

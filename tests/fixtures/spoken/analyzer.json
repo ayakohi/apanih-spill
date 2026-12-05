@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "platform": "local",
+    "title": "fox.mp4",
+    "duration": 3.37,
+    "durationFormatted": "0:03",
+    "url": "<run>\\fox.mp4",
+    "width": 320,
+    "height": 240,
+    "fps": 25,
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "hasAudio": true,
+    "fileSizeBytes": 33205
+  },
+  "transcript": [
+    {
+      "time": "0:00",
+      "text": "The quick brown fox jumps over the lazy dog."
+    }
+  ],
+  "frames": [],
+  "comments": [],
+  "chapters": [],
+  "ocrResults": [],
+  "timeline": [],
+  "warnings": [
+    "Removed 11 black/blank frame(s) — video may be DRM-protected",
+    "Transcript generated via Whisper fallback (no native transcript available)."
+  ],
+  "frameCount": 0
+}

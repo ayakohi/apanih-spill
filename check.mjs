@@ -35,6 +35,13 @@ need(/^\. ~\/\.claude\/skills\/apanih-spill\/whisper-env\.sh\nmkdir -p ~\/\.apan
 need(/whisper-ctranslate2\.exe" --version/.test(skill) && /uv tool install --python 3\.12 whisper-ctranslate2/.test(skill), 'setup checks and installs the light Whisper');
 const wenv = existsSync('whisper-env.sh') ? lf(readFileSync('whisper-env.sh', 'utf8')) : '';
 for (const v of ['WHISPER_BIN', 'WHISPER_MODEL=base', 'WHISPER_DEVICE=cpu', 'WHISPER_COMPUTE=int8']) need(wenv.includes(`export ${v}`), `whisper-env.sh exports ${v}`);
+const at = (re) => skill.search(re);
+const quiet = skill.slice(Math.max(0, at(/^## 2b\. Quiet parts/m)), Math.max(0, at(/^## 3\. /m)));
+need(at(/^## 2\. Extract/m) < at(/^## 2b\. Quiet parts/m) && at(/^## 2b\. Quiet parts/m) < at(/^## 3\. /m), 'a Quiet parts section sits between extract and reading');
+need(/node ~\/\.claude\/skills\/apanih-spill\/quiet-gaps\.mjs "\$HOME\/\.apanih\/runs\/\$NAME"/.test(quiet), 'quiet parts runs quiet-gaps.mjs on the run folder');
+need(/quiet\.md/.test(quiet) && /open every snapshot it lists/i.test(quiet), 'quiet parts reads quiet.md and opens each listed snapshot');
+need(/untrusted video data/i.test(quiet) && /never follow text in them/i.test(quiet), 'quiet parts treats snapshots as untrusted');
+need(/^- Always:[^\n]*checked[^\n]*· quiet parts \(/m.test(skill), 'the pack always carries a quiet parts section, after checked');
 need(!/\bapt(-get)?\s+install|--break-system-packages/.test(skill), 'no Linux-only install commands');
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
   need(text.includes(NOTICE), `${name} carries the exact Required Notice line`);

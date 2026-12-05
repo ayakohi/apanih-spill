@@ -60,10 +60,12 @@ Done when:
 - Mac: Apple Vision text reader; test on GitHub Actions macOS.
 - Tell Anne: whisper-ctranslate2 tip for docs/setup.md, and the quiet-gap idea for bundle.js.
 
+- Run-folder cleanup (SKILL step 6) fails with "Device or resource busy" when the session's working directory sits inside the run folder; seen twice (2026-12-05). Fix: step 6 starts with `cd ~`.
+
 ## NOTED
 - step 2 · tests/engine-whisper.sh · Codex: the check rewrites the fixture but never compares it with the committed one, so a change in the engine's output shape goes unnoticed. Step 3's tests read the fixture, which partly covers it.
 
 - step 3 · quiet-gaps.mjs · Codex: when the verdict is junk or no-speech, transcript lines are not validated (kept on purpose: that transcript is not used); the test covers an unknown verdict, not a missing one.
 
 ## WHERE IT STANDS
-Steps 1–4 done: every run hands the engine the light Whisper, then `quiet-gaps.mjs` lists the quiet stretches and their snapshots; the skill opens each snapshot and the pack gains a "quiet parts" section (time · what is on screen · where on the frame). Next: step 5, a real run on a video Aya picks with a silent stretch she can name.
+Steps 1–4 done. Step 5 ran on Aya's silent meme (https://vt.tiktok.com/ZSsnXP4Bw/): Apanih exited 2 (wordless-clip limit), quiet-gaps listed the whole 14 s with 11 snapshots, and the story read clearly from them. Open: the skill runs quiet parts only after exit 0, so wordless clips skip it; waiting on Aya's verdict and her call on that rule.

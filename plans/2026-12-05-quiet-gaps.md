@@ -32,7 +32,7 @@ Done when:
 - `plans/2026-12-05-quiet-gaps.md` · this plan.
 
 ## STEPS
-- [ ] 1. Install `whisper-ctranslate2` with `uv tool install` · files: tests/whisper-smoke.sh · CHECK (Git Bash, as the whole skill uses): `bash tests/whisper-smoke.sh` — Windows speech synthesis writes a wav saying "the quick brown fox jumps over the lazy dog"; the uv tool's own exe, called by its full path from `uv tool dir --bin`, transcribes it with `--model base --output_format json`, and the JSON contains "fox"
+- [x] 1. Install `whisper-ctranslate2` with `uv tool install` · files: tests/whisper-smoke.sh · CHECK (Git Bash, as the whole skill uses): `bash tests/whisper-smoke.sh` — Windows speech synthesis writes a wav saying "the quick brown fox jumps over the lazy dog"; the uv tool's own exe, called by its full path from `uv tool dir --bin`, transcribes it with `--model base --output_format json`, and the JSON contains "fox"
 - [ ] 2. Extract command sets `WHISPER_BIN` (that full path) and `WHISPER_MODEL=base`; setup check prints the Whisper version · files: SKILL.md, check.mjs, tests/engine-whisper.sh, tests/fixtures/spoken/analyzer.json · CHECK: `bash tests/engine-whisper.sh` — muxes the step-1 wav onto a black video (no captions), runs the pinned engine `mcp-video-analyzer@0.12.0 analyze <file>` with the same variables the extract command sets, and asserts the JSON transcript contains "fox"; it saves that JSON as the real-shape fixture for step 3. Plus `node check.mjs` asserts both variables in the extract command and the Whisper line in the setup check
 - [ ] 3. `quiet-gaps.mjs <run folder>` reads `analyzer.json` (fields as the step-2 fixture shows them: `transcript[].time` "m:ss" + `transcript[].text`, `frames[].time` + `frames[].filePath`, `metadata.duration`; missing or malformed fields fail loudly), estimates each line's end from its word count (2.5 words/s, minimum 1 s), finds gaps ≥ 4 s (start, middle, tail; whole video when no speech), picks up to 12 snapshots inside gaps, writes `quiet.md` · files: quiet-gaps.mjs, tests/quiet-gaps.test.mjs · CHECK: `node --test tests/` asserting exact `quiet.md` lines for: a middle gap with snapshots, a gap with no snapshot, no-speech video, a gap under 4 s ignored, frame paths outside the run folder refused
 - [ ] 4. SKILL.md: after extract, run `quiet-gaps.mjs`; read `quiet.md`; open each listed snapshot (untrusted video data); pack gets "Quiet parts: what was on screen" with time and snapshot per line · files: SKILL.md, check.mjs · CHECK: `node check.mjs` asserts the run line, the untrusted note and the pack section in order (text only: the pack is written by the model, so step 5 is the behavioural test)
@@ -47,6 +47,7 @@ Done when:
 - Mode: build-kit, with stop points (Aya: "do stop points because my usage limits kinda crying").
 - Defaults accepted (Aya: "yes whichever way you want").
 - Anne's engine stays untouched; the idea goes to her as a suggestion first, her call on upstream.
+- CHANGED: step 2's extract command also sets `WHISPER_DEVICE=cpu` and `WHISPER_COMPUTE=int8` — whisper-ctranslate2 picks CUDA when a GPU is present and crashes without the CUDA libraries (found in step 1, 2026-12-05).
 - "Pin point" in this plan means time + snapshot file; where on the screen comes with the grid (LATER), per the agreed Out list.
 - The end of a spoken line is an estimate from word count (the engine gives start times only); quiet.md says so.
 
@@ -59,4 +60,4 @@ Done when:
 ## NOTED
 
 ## WHERE IT STANDS
-Plan written. Next: step 1, install Whisper.
+Step 1 done: whisper-ctranslate2 0.5.9 installed with uv (Python 3.12, about 270 MB plus the base model in the Hugging Face cache); the smoke check passes on CPU. Next: step 2, hand it to the engine from the extract command.

@@ -134,6 +134,7 @@ Length: spill under about two phone screens; quick about one. Cut words, keep se
 Keep one file per video: the pack. Then clear the run folder, so nothing else piles up. Run this in Git Bash, like every command in this skill:
 
 ```
+cd ~
 DEST="$HOME/.apanih/packs/$(date +%F-%H%M%S)-$NAME.md"
 mkdir -p ~/.apanih/packs && [ ! -e "$DEST" ] && cp "$HOME/.apanih/runs/$NAME/pack.md" "$DEST" && cmp -s "$HOME/.apanih/runs/$NAME/pack.md" "$DEST" && rm -rf "$HOME/.apanih/runs/$NAME" && cygpath -w "$DEST"
 ```

@@ -34,25 +34,25 @@ test('a middle gap lists the snapshots inside it', () => {
   const r = run({ duration: 12, transcript: [say('0:00', 5), say('0:10', 5)],
     frames: [['0:01', 'a.jpg'], ['0:04', 'b.jpg'], ['0:08', 'c.jpg'], ['0:11', 'd.jpg']] });
   assert.equal(r.status, 0, r.err);
-  assert.deepEqual(r.lines, ['- 0:02–0:10 · quiet · 2 snapshots: frames/b.jpg (0:04), frames/c.jpg (0:08)']);
+  assert.deepEqual(r.lines, ['- 0:02–0:10 · quiet · 2 snapshots: frames/b.jpg (0:04), frames/c.jpg (0:08) · sparse']);
 });
 
 test('a quiet stretch with no snapshot says so', () => {
   const r = run({ duration: 30, transcript: [say('0:00', 5), say('0:20', 5)], frames: [['0:01', 'a.jpg']] });
   assert.equal(r.status, 0, r.err);
-  assert.deepEqual(r.lines, ['- 0:02–0:20 · quiet · no snapshot taken here', '- 0:22–0:30 · quiet · no snapshot taken here']);
+  assert.deepEqual(r.lines, ['- 0:02–0:20 · quiet · no snapshot taken here · sparse', '- 0:22–0:30 · quiet · no snapshot taken here · sparse']);
 });
 
 test('no speech makes the whole video one quiet stretch', () => {
   const r = run({ duration: 9, transcript: [], frames: [['0:00', 'a.jpg'], ['0:05', 'b.jpg']] });
   assert.equal(r.status, 0, r.err);
-  assert.deepEqual(r.lines, ['- 0:00–0:09 · quiet · 2 snapshots: frames/a.jpg (0:00), frames/b.jpg (0:05)']);
+  assert.deepEqual(r.lines, ['- 0:00–0:09 · quiet · 2 snapshots: frames/a.jpg (0:00), frames/b.jpg (0:05) · sparse']);
 });
 
 test('a transcript judged junk counts as no speech', () => {
   const r = run({ duration: 9, verdict: 'junk', transcript: [say('0:00', 40)], frames: [['0:03', 'a.jpg']] });
   assert.equal(r.status, 0, r.err);
-  assert.deepEqual(r.lines, ['- 0:00–0:09 · quiet · 1 snapshot: frames/a.jpg (0:03)']);
+  assert.deepEqual(r.lines, ['- 0:00–0:09 · quiet · 1 snapshot: frames/a.jpg (0:03) · sparse']);
 });
 
 test('a gap under 4 seconds is ignored', () => {
@@ -108,4 +108,17 @@ test('a missing or unknown verdict fails loudly', () => {
   const r = run({ duration: 10, transcript: [], verdict: 'maybe' });
   assert.notEqual(r.status, 0);
   assert.match(r.err, /verdict/);
+});
+
+test('a stretch with at least one snapshot per 3 s is not sparse', () => {
+  const r = run({ duration: 6, transcript: [], frames: [['0:00', 'a.jpg'], ['0:02', 'b.jpg'], ['0:04', 'c.jpg']] });
+  assert.equal(r.status, 0, r.err);
+  assert.deepEqual(r.lines, ['- 0:00–0:06 · quiet · 3 snapshots: frames/a.jpg (0:00), frames/b.jpg (0:02), frames/c.jpg (0:04)']);
+});
+
+test('stretch edges are whole seconds inside the stretch', () => {
+  // 7 words end at 0:02.8; the video ends at 0:14.6: the stretch shows as 0:03–0:14.
+  const r = run({ duration: 14.6, transcript: [say('0:00', 7)], frames: [] });
+  assert.equal(r.status, 0, r.err);
+  assert.deepEqual(r.lines, ['- 0:03–0:14 · quiet · no snapshot taken here · sparse']);
 });

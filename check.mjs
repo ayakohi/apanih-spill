@@ -50,6 +50,10 @@ need(/skip claims[^\n]*fit/i.test(wordless) && /any other exit 2/i.test(wordless
 need(at(/^- Exit 1 or 2/m) < at(/^- Wordless clip/m) && at(/^- Wordless clip/m) < at(/^## 2b\. /m), 'the wordless rule sits with the exit rules, before 2b');
 need(/After an exit-0 run, or a wordless clip/.test(quiet), '2b also runs for a wordless clip');
 need(/^- Wordless clip pack:[^\n]*quiet parts/m.test(skill), 'the pack section has a wordless-clip line');
+need(/"sparse"/.test(quiet) && /fill-frames\.mjs "\$HOME\/\.apanih\/runs\/\$NAME" <from> <to> 1\n/.test(quiet), 'quiet parts fills sparse stretches at 1 a second');
+need(/sheets\.mjs "\$HOME\/\.apanih\/runs\/\$NAME" <from> <to> --name quiet-<n>/.test(quiet), 'quiet parts lays sparse stretches out as sheets');
+need(/rate 0\.5/.test(quiet) && /first 4 minutes/.test(quiet) && /fill-frames fails/.test(quiet), 'quiet parts handles long stretches and a failed fill');
+need(/every sheet `sheets\.json` lists/.test(quiet) && /grid cell on sheets/.test(quiet) && /--zoom <snapshot> <cell>/.test(quiet), 'quiet parts opens the sheets, names grid cells, and can zoom');
 need(!/\bapt(-get)?\s+install|--break-system-packages/.test(skill), 'no Linux-only install commands');
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
   need(text.includes(NOTICE), `${name} carries the exact Required Notice line`);

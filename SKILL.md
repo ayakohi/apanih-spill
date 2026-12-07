@@ -55,10 +55,11 @@ mkdir -p ~/.apanih/runs && cd ~/.apanih && PATH="$S:$PATH" env -u OPENAI_API_KEY
 The run takes a few minutes. Then follow step 1 of Apanih's SKILL.md for the result:
 - Exit 0: carry on. Repeat `manifest.json`'s accuracy label exactly as written.
 - Exit 1 or 2: a degraded run. Say plainly what failed, write the short degraded pack, and stop there.
+- Wordless clip (the one exception): exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, and `transcript_check.verdict` is `no-speech` or `junk`. That is Apanih's documented wordless-clip limit (`~/.apanih/engine/docs/limits.md`): no speech and a caption of mostly hashtags. Repeat the accuracy label exactly as written (eg. "id not proven") and say it may not be the video the user meant, then run 2b and describe only. Skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop.
 
 ## 2b. Quiet parts
 
-Apanih reads words first, so the stretches where nobody speaks reach you only as snapshots. After an exit-0 run, find them in Git Bash:
+Apanih reads words first, so the stretches where nobody speaks reach you only as snapshots. After an exit-0 run, or a wordless clip (see the exit rules above), find them in Git Bash:
 
 ```
 node ~/.claude/skills/apanih-spill/quiet-gaps.mjs "$HOME/.apanih/runs/$NAME"
@@ -126,6 +127,7 @@ Save the pack as `pack.md` in the run folder. Show it in your reply after step 6
 - Always: what was watched · caveats (the accuracy label exactly; speech status; comments status) · claims (numbered, with times) · checked (confirmed / disputed / outdated / can't check, with primary sources) · quiet parts (each stretch's times, then per snapshot: time · what is on screen · where on the frame; "no snapshot taken here" as written; "no quiet stretch" when `quiet.md` found none; "skipped" with the reason when the script failed).
 - Spill, in this order: the checker line (Codex's verdicts, or "single-model") · raw shapes, unfiltered (pitch · principle · only works if · breaks first · upkeep · tag, plus the lenses that bite) · the sideways offers · the filter, last.
 - Quick: the fit verdict and the one-line spill offer.
+- Wordless clip pack: what was watched · caveats (the accuracy label exactly, the two failed checks, "may not be the video you meant") · quiet parts. Nothing else.
 
 Length: spill under about two phone screens; quick about one. Cut words, keep sections.
 

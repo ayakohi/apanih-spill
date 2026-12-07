@@ -26,6 +26,7 @@ Done when:
 
 ## LAYOUT
 - `fill-frames.mjs` · extra snapshots for a range (new).
+- `engine-ffmpeg.mjs` · finds the ffmpeg bundled with Apanih's engine, shared by fill-frames and sheets (new).
 - `sheets.mjs` · 3×3 sheets with time + grid; zoom crop (new).
 - `quiet-gaps.mjs` · marks sparse stretches.
 - `tests/fill-frames.test.mjs`, `tests/sheets.test.mjs`, `tests/flow.test.mjs` · their tests (new).
@@ -35,7 +36,7 @@ Done when:
 
 ## STEPS
 - [x] 1. SKILL.md: exit-2 wordless rule (exactly same-video + content-match failed, verdict no-speech or junk → run 2b, label "id not proven", describe only, skip claims and fit; any other exit 2 stays a degraded stop) · files: SKILL.md, check.mjs · CHECK: `node check.mjs` asserts the rule names both checks, both verdicts, the label, and that claims and fit stay skipped
-- [ ] 2. `fill-frames.mjs <run> <from> <to> <per-second>` reads the link from the run's manifest (Apanih already checked it), downloads only that range with `python -m yt_dlp --download-sections`, extracts snapshots with the engine's ffmpeg at the given rate and full source width, names them `fill_<seconds>.jpg` with exact times in **source-video seconds** (range start + time inside the downloaded piece), writes `fill.json`; `--file <path>` replaces the download for tests and local videos; refuses ranges outside the video, rates above 8 a second, more than 120 snapshots · files: fill-frames.mjs, tests/fill-frames.test.mjs · CHECK: `node --test` — on a generated local clip whose colour changes every second, a fill of 3–6 s at 2 a second gives 6 snapshots whose times are 3.0…5.5 and whose colours match those seconds; each refusal fails loudly
+- [x] 2. `fill-frames.mjs <run> <from> <to> <per-second>` reads the link from the run's manifest (Apanih already checked it), downloads only that range with `python -m yt_dlp --download-sections`, extracts snapshots with the engine's ffmpeg at the given rate and full source width, names them `fill_<seconds>.jpg` with exact times in **source-video seconds** (range start + time inside the downloaded piece), writes `fill.json`; `--file <path>` replaces the download for tests and local videos; refuses ranges outside the video, rates above 8 a second, more than 120 snapshots · files: fill-frames.mjs, tests/fill-frames.test.mjs · CHECK: `node --test` — on a generated local clip whose colour changes every second, a fill of 3–6 s at 2 a second gives 6 snapshots whose times are 3.0…5.5 and whose colours match those seconds; each refusal fails loudly
 - [ ] 3. `sheets.mjs <run> <snapshot list> [--zoom <file> <cell>]`: 3×3 sheets, each cell labelled with its time and an A1…C3 grid, written as `sheet_01.jpg…`; zoom crops one cell at full size · files: sheets.mjs, tests/sheets.test.mjs · CHECK: `node --test` — sheet count and size for 1, 9 and 10 snapshots; grid lines sit at the thirds of each cell (pixel check); a zoom of B2 on a frame with a coloured centre square comes back that colour at one third of the source width and height; a bad cell name fails loudly. Whether the time labels read well is judged by eye in step 6
 - [ ] 4. quiet-gaps marks stretches with fewer than one snapshot per 3 s as "sparse"; SKILL 2b runs fill-frames (1 a second) and sheets for them · files: quiet-gaps.mjs, tests/quiet-gaps.test.mjs, SKILL.md, check.mjs · CHECK: `node --test` — a sparse stretch is marked, a dense one is not, and `tests/flow.test.mjs` runs quiet-gaps → fill-frames `--file` → sheets on a generated silent clip and finds sheets covering the stretch; plus `node check.mjs` for the 2b wiring
 - [ ] 5. SKILL.md: "watch the screen" (whole video or a range, 1 a second, sheets, transcript beside) and "moment" (Aya's range, 4 a second, sheets, zoom on request, narration as time · cell · what moves); pack lines for both · files: SKILL.md, check.mjs · CHECK: `node check.mjs` asserts both sections, their trigger words, rates and pack lines (the modes are instructions to the model; step 6 is their behavioural test, step 4's flow test covers the scripts they call)
@@ -50,6 +51,8 @@ Done when:
 - SKILL 2b today: run quiet-gaps.mjs on the run folder, read quiet.md, open each listed snapshot, describe time · what · where; step 4 adds fill + sheets for sparse stretches.
 - Mode: build-kit with stop points, same as the last plan (Aya: "yes go").
 - The exit-2 wordless rule is ours, not Anne's: her engine still exits 2; only our skill describes the screen after it, labelled.
+- CHANGED: videos up to 10 minutes are downloaded whole once per run (exact times); longer ones fetch only the range, times marked approximate. `--max` overrides the 120 cap for tests (step 2, 2026-12-08).
+- CHANGED: fill-frames accepts only rates whose step is whole milliseconds (eg. 0.5, 1, 2, 4, 5, 8; not 3, 6, 7), so every snapshot time is exact; the modes use 1 and 4 a second (step 2, 2026-12-08). Known note, diagnosed in-thread, unreviewed: Codex prefers exact rational times so any rate up to 8 works; not needed for the modes.
 - Sheets and grid use the ffmpeg bundled with Apanih's engine (drawgrid, drawtext with libfreetype, tile, crop; checked 2026-12-08) and Windows' Arial; no new install.
 
 ## LATER
@@ -58,6 +61,7 @@ Done when:
 - Offer Anne the quiet-gap and screen-mode ideas for upstream.
 
 ## NOTED
+- step 2 · fill-frames.mjs · the download path (yt-dlp) is not in the automated tests; tried live on https://vt.tiktok.com/ZSsnXP4Bw/ 0:07–0:09 at 4/s: 8 snapshots, source.mp4 cached.
 
 ## WHERE IT STANDS
-Step 1 done: a wordless clip (exit 2 with only same-video + content-match failed, no speech) now gets quiet parts, labelled, describe only. Next: step 2, fill-frames.mjs.
+Steps 1–2 done: wordless rule; fill-frames pulls exact-time snapshots for a range (23 tests pass; live download tried on the meme). Next: step 3, sheets.mjs.

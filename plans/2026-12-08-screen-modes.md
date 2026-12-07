@@ -57,12 +57,14 @@ Done when:
 - Sheets and grid use the ffmpeg bundled with Apanih's engine (drawgrid, drawtext with libfreetype, tile, crop; checked 2026-12-08) and Windows' Arial; no new install.
 
 ## LATER
+- quiet-gaps trusts the transcript's end: when burned-in captions run past it, a "quiet" stretch can hold speech. Cross-check a quiet stretch's sheets for caption text and say so.
 - Engine snapshot times are whole seconds; in sheets a fill snapshot at the same second replaces the engine one, which may have been taken up to a second later. Keep both, or prefer the engine one, if it matters.
 - Mac: fonts path and ffmpeg location differ; Apple Vision for text with positions.
 - On-screen text with word boxes (Windows OCR) beside the grid.
 - Offer Anne the quiet-gap and screen-mode ideas for upstream.
 
 ## NOTED
+- step 6 · second run: deskbot video https://vt.tiktok.com/ZSs3HyL3E/ (exit 0, speech), watch the screen 0–55 s at 1/s (55 cells, 7 sheets). The screen corrected five misheard names in the transcript and showed speech after the transcript ended at 0:44 (quiet-gaps called 0:47–0:55 quiet). 1/s cannot follow word-by-word captions or a servo wiggle; moment mode would. Pack: ~/.apanih/packs/2026-12-08-003535-tt-zss3hyl3e.md.
 - step 6 · first run: the meme https://vt.tiktok.com/ZSsnXP4Bw/ went through the wordless rule by itself (exit 2, only same-video + content-match, speech junk), quiet parts (not sparse), and a moment 0:03–0:09 at 4/s (25 cells, 3 sheets) read beat by beat with times and grid cells. Pack: ~/.apanih/packs/2026-12-08-003045-tt-meme-moment.md. Cleanup with `cd ~` worked.
 - step 3 · sheets.mjs · Codex: the grid was drawn on the letterboxed cell, so on a 4:3 snapshot its thirds did not match what --zoom cuts; now drawn on the picture before padding, with a 4:3 test. Live sheet of the meme 0:07–0:09 read clearly (8 cells, times, grid).
 - step 2 · fill-frames.mjs · the download path (yt-dlp) is not in the automated tests; tried live on https://vt.tiktok.com/ZSsnXP4Bw/ 0:07–0:09 at 4/s: 8 snapshots, source.mp4 cached.

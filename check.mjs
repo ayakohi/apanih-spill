@@ -54,6 +54,15 @@ need(/"sparse"/.test(quiet) && /fill-frames\.mjs "\$HOME\/\.apanih\/runs\/\$NAME
 need(/sheets\.mjs "\$HOME\/\.apanih\/runs\/\$NAME" <from> <to> --name quiet-<n>/.test(quiet), 'quiet parts lays sparse stretches out as sheets');
 need(/rate 0\.5/.test(quiet) && /first 4 minutes/.test(quiet) && /fill-frames fails/.test(quiet), 'quiet parts handles long stretches and a failed fill');
 need(/every sheet `sheets\.json` lists/.test(quiet) && /grid cell on sheets/.test(quiet) && /--zoom <snapshot> <cell>/.test(quiet), 'quiet parts opens the sheets, names grid cells, and can zoom');
+const modes = skill.slice(Math.max(0, at(/^## 2c\. Screen modes/m)), Math.max(0, at(/^## 3\. /m)));
+need(at(/^## 2b\. /m) < at(/^## 2c\. Screen modes/m) && at(/^## 2c\. Screen modes/m) < at(/^## 3\. /m), 'a Screen modes section sits between quiet parts and reading');
+need(/exit-0 run or a wordless clip/.test(modes) && /pack is already kept/.test(modes), 'modes run only on a good run, and re-extract after the pack is kept');
+need(/\*\*Watch the screen\.\*\*/.test(modes) && /"watch the screen"/.test(modes), 'watch-the-screen mode and its trigger words');
+need(/<from> <to> 1\n[^]*--name screen/.test(modes) && /0\.5/.test(modes) && /over 4 minutes/i.test(modes), 'watch the screen fills at 1 a second (0.5 long), sheets as screen, asks for a range past 4 minutes');
+need(/what is said at that time/.test(modes), 'watch the screen puts the transcript beside the screen');
+need(/\*\*Moment\.\*\*/.test(modes) && /<from> <to> 4\n[^]*--name moment/.test(modes) && /30 s/.test(modes), 'moment fills at 4 a second, sheets as moment, at most 30 s');
+need(/time · cell · what moves/.test(modes) && /--zoom/.test(modes), 'moment narrates beat by beat with grid cells and zooms small details');
+need(/^- Watch the screen \(when asked\):/m.test(skill) && /^- Moment \(when asked\):/m.test(skill), 'the pack has lines for both modes');
 need(!/\bapt(-get)?\s+install|--break-system-packages/.test(skill), 'no Linux-only install commands');
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
   need(text.includes(NOTICE), `${name} carries the exact Required Notice line`);

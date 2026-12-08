@@ -1,6 +1,6 @@
 # apanih-spill
 
-*by ayakohi and Cygnus* · version 0.3.1 · [changelog](CHANGELOG.md)
+*by ayakohi and Cygnus* · version 0.3.2 · [changelog](CHANGELOG.md)
 
 Paste a video link in Claude Code and get its shape first: what it says, which claims hold up, then what it could become, as several different shapes, each stress-tested, with the principles underneath and a few sideways offers. Comparing it with what you already have comes last, as a filter, never a gate.
 
@@ -78,7 +78,17 @@ So you know what a pack can and can't tell you:
 
 ## On claude.ai
 
-`chat/apanih-in-chat/` is the claude.ai copy: Apanih in a cloud chat sandbox, with spill, the wordless rule, the eyes, and both screen modes. `bash build-chat-zip.sh` packs its SKILL.md with the eyes scripts from this folder into `F:/Downloads/apanih-in-chat.zip` for upload, so both sides run the same code. It can only download from sites its allowlist reaches. Speech-to-text there needs the light Whisper's speech model from Hugging Face, so it works only when the chat may reach `huggingface.co`, `*.hf.co` and `*.huggingface.co`; the skill checks and says so.
+`chat/apanih-in-chat/` is the claude.ai copy: Apanih in a cloud chat sandbox, with spill, the wordless rule, the eyes, and both screen modes. `bash build-chat-zip.sh` packs its SKILL.md with the eyes scripts from this folder into `F:/Downloads/apanih-in-chat.zip` for upload, so both sides run the same code. It can only download from sites its allowlist reaches, so the first thing it does, before any download, is check them all in one go and tell you what's missing.
+
+**Sites to allow on claude.ai** (in a web browser: Settings → Capabilities, allowed domains; a change applies to new chats):
+
+| For | Allow |
+|---|---|
+| TikTok | `vt.tiktok.com`, `vm.tiktok.com`, `tiktok.com`, `www.tiktok.com`, `m.tiktok.com`, `*.tiktokcdn.com`, `*.tiktokv.com` |
+| YouTube | `youtube.com`, `www.youtube.com`, `youtu.be`, `*.googlevideo.com`, `*.ytimg.com` |
+| Speech-to-text (the light Whisper's speech model) | `huggingface.co`, `*.hf.co`, `*.huggingface.co` |
+
+Without the Hugging Face sites the video still gets unpacked, but speech without captions isn't transcribed, and TikTok usually gives a sandbox no captions.
 
 ## Check
 

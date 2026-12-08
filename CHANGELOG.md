@@ -2,6 +2,10 @@
 
 apanih-spill, by ayakohi and Cygnus. Runs [Apanih](https://github.com/SolanceLab/apanih) by House of Solance, unchanged.
 
+## 0.3.2 — 2026-12-08
+- **claude.ai checks Hugging Face first,** in the same network check as TikTok/YouTube, before anything downloads. When it's blocked, it says which hosts to allow and offers to carry on without speech-to-text.
+- **Sheets in the cloud:** the ffmpeg finder also looks wherever npm keeps its cache in a sandbox, then on PATH. On Aya's second claude.ai run the sheets couldn't find ffmpeg; the chat skill now also says how to point at it by hand.
+
 ## 0.3.1 — 2026-12-08
 - **Unheard is not wordless.** A video that fails Apanih's check only because its speech wasn't captured (people talking or subtitles running in the snapshots) now gets claims and spill built on what is on screen, marked "on-screen only". Describe-only stays for truly wordless clips. Found on Aya's first claude.ai run.
 - **claude.ai gets speech-to-text:** `apanih-in-chat` installs the light Whisper (whisper-ctranslate2, `base`) when the chat can reach `huggingface.co`, and says which sites to allow when it can't.

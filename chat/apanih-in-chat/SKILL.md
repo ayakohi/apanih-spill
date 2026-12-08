@@ -2,7 +2,7 @@
 name: "apanih-in-chat"
 description: "For claude.ai cloud chats only; in Claude Code use apanih-spill. Run the Apanih video checker in a cloud chat sandbox when the user pastes a video link or says apanih / what's this video. Quick mode or spill mode, plus eyes for the silent parts and, on request, watch the screen or follow a moment. Skip if the Apanih plugin is already installed."
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
 ---
 
 # Apanih in chat (cloud sandbox)
@@ -17,24 +17,27 @@ Keep setup quiet (no narration).
 
 ## 0. Check the network (before asking anything)
 
-This check is harmless (no install), so do it first. Test only the link's platform, including its short-link host. Fill in `HOSTS` with real URLs before running:
+This check is harmless (no install), so do it first, before any download. Test the link's platform, including its short-link host, and Hugging Face (where the light Whisper gets its speech model) in the same run. Fill in `HOSTS` with real URLs before running:
 
 ```
-HOSTS="https://vt.tiktok.com https://www.tiktok.com"
-for u in $HOSTS; do printf "%s -> " "$u"; curl -s -o /dev/null -m 10 -w "%{http_code}\n" "$u"; done
+HOSTS="https://vt.tiktok.com https://www.tiktok.com https://huggingface.co"
+for u in $HOSTS; do printf "%s -> " "$u"; curl -s -o /dev/null -m 10 -w "%{http_code}
+" "$u"; done
 ```
 
-Hosts to test, per platform:
+Hosts to test:
 - TikTok: `vt.tiktok.com`, `vm.tiktok.com`, `tiktok.com`, `www.tiktok.com`, `m.tiktok.com`
 - YouTube: `youtube.com`, `www.youtube.com`, `youtu.be`
+- Speech-to-text, every time: `huggingface.co`
 
-Wildcard CDN hosts can't be probed with curl. Don't test them; list them as "also allow these" when guiding the user:
+Wildcard hosts can't be probed with curl. Don't test them; list them as "also allow these" when guiding the user:
 - TikTok: `*.tiktokcdn.com`, `*.tiktokv.com`
 - YouTube: `*.googlevideo.com`, `*.ytimg.com`
+- Speech-to-text: `*.hf.co`, `*.huggingface.co` (the model files download from there)
 
-Optional, for speech-to-text (step 2's light Whisper downloads its speech model from Hugging Face): also test `https://huggingface.co`, and list `*.hf.co` and `*.huggingface.co` as "also allow these" for the model files.
+**All reachable:** go to step 1.
 
-**All video hosts reachable:** go to step 1. When only `huggingface.co` is refused, carry on and say once that speech without captions won't be transcribed in this chat unless they allow `huggingface.co`, `*.hf.co` and `*.huggingface.co`.
+**Only `huggingface.co` refused:** the video can still be unpacked, but speech without captions won't be transcribed, and TikTok usually gives the sandbox no captions. Before step 1, tell the user, with the hosts as a list they can copy: `huggingface.co`, `*.hf.co`, `*.huggingface.co`, where to add them (see below), and that the change applies to a new chat. Then offer two ways on: add them and start a new chat, or carry on here without speech-to-text.
 
 **Any video host refused** (`000` with a proxy refusal): stop and guide the user.
 - Name the exact hosts that are missing, as a list they can copy.
@@ -116,7 +119,7 @@ mkdir -p ~/eyes && cp "$SK"/*.mjs ~/eyes/ && ls ~/eyes
 cd ~/eyes && npm pack -q dejavu-fonts-ttf >/dev/null && tar xzf dejavu-fonts-ttf-*.tgz && mkdir -p fonts && cp package/ttf/DejaVuSans.ttf package/LICENSE fonts/ && rm -rf package dejavu-fonts-ttf-*.tgz && ls fonts
 ```
 
-When `ls ~/eyes` shows no scripts, they are missing from this skill: say so and skip this step. The second line fetches one free font (DejaVu Sans, from npm) for the sheet labels; when it fails, the scripts look for a system font themselves and say so plainly when there is none.
+When `ls ~/eyes` shows no scripts, they are missing from this skill: say so and skip this step. The scripts find the ffmpeg that came with Apanih's engine in npm's cache, or one on PATH. When one says no ffmpeg was found, look for the engine's copy with `find / -path '*ffmpeg-static/ffmpeg' -type f 2>/dev/null | head -1` and put it in front of that same command: `APANIH_FFMPEG=<that path> node ~/eyes/...`. The second line fetches one free font (DejaVu Sans, from npm) for the sheet labels; when it fails, the scripts look for a system font themselves and say so plainly when there is none.
 
 **Quiet parts (every run that reaches here).**
 

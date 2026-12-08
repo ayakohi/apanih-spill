@@ -76,7 +76,10 @@ need(chat.includes(NOTICE), 'chat skill carries the exact Required Notice line')
 need(/^- Wordless clip: exit 2 where the failed checks[^\n]*same-video[^\n]*content-match[^\n]*same-title[^\n]*no-speech[^\n]*junk[^\n]*step 3b[^\n]*nobody talking and no subtitles[^\n]*skip claims/m.test(chat), 'chat skill has the wordless rule pointing at 3b, describe-only only when truly wordless');
 need(/^ {2}- Unheard, not wordless:[^\n]*"speech not captured"[^\n]*steps 4 to 6[^\n]*"on-screen only"/m.test(chat), 'chat skill carries on with spill when speech was only not captured');
 need(/pip install -q --break-system-packages whisper-ctranslate2/.test(chat) && /WHISPER_BIN="\$WB" WHISPER_MODEL=base WHISPER_DEVICE=cpu WHISPER_COMPUTE=int8 node ~\/dl\/apanih/.test(chat), 'chat skill installs the light Whisper and hands it to the engine');
-need(/https:\/\/huggingface\.co/.test(chat) && /\*\.hf\.co/.test(chat) && /Any video host refused/.test(chat), 'chat skill checks huggingface.co without letting it block the run');
+need(/^HOSTS="[^"\n]*https:\/\/huggingface\.co"/m.test(chat) && cat(/^HOSTS=/m) < cat(/^## 1\. Ask first/m), 'chat skill tests huggingface.co in the first network check, before any download');
+need(/\*\*Only `huggingface\.co` refused:\*\*[^\n]*`\*\.hf\.co`[^\n]*new chat[^\n]*carry on here without speech-to-text/.test(chat) && /Any video host refused/.test(chat), 'chat skill tells the user which HF hosts to allow and offers to carry on');
+need(/APANIH_FFMPEG=<that path>/.test(chat), 'chat skill says how to point the scripts at the engine ffmpeg by hand');
+need(/\*\*Sites to allow on claude\.ai\*\*/.test(readme) && /huggingface\.co`, `\*\.hf\.co`, `\*\.huggingface\.co`/.test(readme), 'README lists the sites to allow on claude.ai, Hugging Face included');
 need(cat(/^## 3\. Run/m) < cat(/^## 3b\. Eyes/m) && cat(/^## 3b\. Eyes/m) < cat(/^## Honesty rules/m), 'chat skill: 3b Eyes sits after Run');
 need(/cp "\$SK"\/\*\.mjs ~\/eyes\//.test(chat) && /node ~\/eyes\/quiet-gaps\.mjs "\$HOME\/runs\/\$NAME"/.test(chat), 'chat skill copies the scripts and runs quiet-gaps on the run');
 need(/<from> <to> 1\n[^]*--name quiet-<n>/.test(chat) && /--name screen/.test(chat) && /<from> <to> 4\n[^]*--name moment/.test(chat), 'chat skill fills sparse stretches, and has watch the screen and moment');

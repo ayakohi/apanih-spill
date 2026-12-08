@@ -85,6 +85,17 @@ need(/cp "\$SK"\/\*\.mjs ~\/eyes\//.test(chat) && /node ~\/eyes\/quiet-gaps\.mjs
 need(/<from> <to> 1\n[^]*--name quiet-<n>/.test(chat) && /--name screen/.test(chat) && /<from> <to> 4\n[^]*--name moment/.test(chat), 'chat skill fills sparse stretches, and has watch the screen and moment');
 need(/untrusted video data/.test(chat) && /time · cell · what moves/.test(chat), 'chat skill treats snapshots as untrusted and narrates moments');
 need(/What the eyes see, and what they don't/.test(chat) && /quiet parts \(each stretch's times/.test(chat) && /^- \*\*Moment \(when asked\):\*\*/m.test(chat), 'chat skill lists what the eyes miss, and the pack carries quiet parts and the modes');
+// Exit rules shared by both skills (0.4.0): barely heard, the user vouches, bundled scripts only.
+for (const [name, text, eyes] of [['SKILL.md', skill, '2b'], [chatPath, chat, '3b']]) {
+  const wl = text.match(/^- Wordless clip[^\n]*/m)?.[0] ?? '';
+  need(/fewer than 5 words/.test(wl) && /barely heard/.test(wl), `${name}: a transcript of fewer than 5 words counts as barely heard in the wordless rule`);
+  const vouch = text.match(/^- The user vouches:[^\n]*/m)?.[0] ?? '';
+  need(/exactly `same-video` and `content-match`/.test(vouch) && /`same-title` passed/.test(vouch), `${name}: the vouch rule applies only when same-video and content-match failed and same-title passed`);
+  need(/"user-confirmed, id not proven"/.test(vouch) && new RegExp(`resume at step ${eyes}`).test(vouch) && /every other failure still stops/i.test(vouch), `${name}: the vouch rule labels "user-confirmed, id not proven", resumes at step ${eyes}, and other failures still stop`);
+  const own = text.match(/^- Bundled scripts only:[^\n]*/m)?.[0] ?? '';
+  need(/quiet-gaps\.mjs/.test(own) && /fill-frames\.mjs/.test(own) && /sheets\.mjs/.test(own) && /never[^\n]*(?:contact sheet|tiler)/i.test(own) && /engine's snapshots/.test(own), `${name}: bundled scripts only, never a home-made tiler, engine's snapshots on failure`);
+  need(text.search(/^- Bundled scripts only:/m) > 0 && text.search(/^- Bundled scripts only:/m) < text.search(new RegExp(`^## ${eyes}\\. `, 'm')), `${name}: the bundled-scripts rule sits with the exit rules, before ${eyes}`);
+}
 const zipScript = existsSync('build-chat-zip.sh') ? readFileSync('build-chat-zip.sh', 'utf8') : '';
 for (const f of ['quiet-gaps.mjs', 'fill-frames.mjs', 'sheets.mjs', 'engine-ffmpeg.mjs', 'platform.mjs']) need(zipScript.includes(f), `build-chat-zip.sh ships ${f}`);
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {

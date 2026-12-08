@@ -32,7 +32,7 @@ Done when:
 - `check.mjs`, `README.md`, `CHANGELOG.md`, `build-chat-zip.sh`.
 
 ## STEPS
-- [ ] 1. Exit rules in both skills: under-5-word transcript counts as unheard/wordless; user-vouch resume at the eyes with its label; bundled scripts only · files: SKILL.md, chat SKILL.md, check.mjs · CHECK: `node check.mjs` asserts the word threshold, the vouch path (only those two failures, same-title passed, label, resume at the eyes step by name) and the no-substitute line naming the bundled scripts and the engine-snapshot fallback, in both skills
+- [x] 1. Exit rules in both skills: under-5-word transcript counts as unheard/wordless; user-vouch resume at the eyes with its label; bundled scripts only · files: SKILL.md, chat SKILL.md, check.mjs · CHECK: `node check.mjs` asserts the word threshold, the vouch path (only those two failures, same-title passed, label, resume at the eyes step by name) and the no-substitute line naming the bundled scripts and the engine-snapshot fallback, in both skills
 - [ ] 2. Just watch mode in both skills, with its trigger (no checkable claims, or asked), its pack (beats · interpretation · what the watching caught and missed · opinion in own voice) and the sound limit · files: SKILL.md, chat SKILL.md, README.md, check.mjs · CHECK: `node check.mjs` asserts the mode, its trigger, its pack lines in order, and the sound limit in both skills and the README
 - [ ] 3. `engineFfmpeg({ filters })` returns the first candidate (APANIH_FFMPEG, engine's, PATH) that has every named filter, else the first that runs; sheets asks for drawtext and, without it, draws grid only and says so · files: engine-ffmpeg.mjs, sheets.mjs, tests/ffmpeg.test.mjs, tests/sheets.test.mjs · CHECK: `node --test` — a fake ffmpeg without drawtext (a small script that answers `-filters`) is skipped for one with it; with only the fake one, sheets.mjs still writes sheets, and sheets.json notes "no labels" and still lists every cell's time and position
 - [ ] 4. Sheet margins: each cell gets a top strip (time on the left, A B C over the picture's thirds) and a left strip (1 2 3), the picture placed inside; grid still on the picture · files: sheets.mjs, tests/sheets.test.mjs · CHECK: `node --test` — on a white snapshot, the margin pixels are dark and the picture's top-left corner region stays white (no label on it); grid lines sit at the picture's thirds; zoom unchanged
@@ -52,4 +52,4 @@ Done when:
 ## NOTED
 
 ## WHERE IT STANDS
-Plan written, not started. Next: step 1.
+Step 1 done (exit rules: barely heard, the user vouches, bundled scripts only). Next: step 2, just watch mode.

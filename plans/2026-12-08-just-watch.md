@@ -47,9 +47,10 @@ Done when:
 - Mode: build-kit. From Aya's claude.ai cat test, 2026-12-08; the cloud Claude's own report named the bugs.
 - CHANGED (step 3): a fake ffmpeg script cannot be spawned on Windows without a shell, so tests/ffmpeg.test.mjs hands engineFfmpeg a candidate list and a fake filter probe, and the grid-only sheets test uses APANIH_NO_LABELS. No font now also means grid-only sheets instead of a failure.
 - CHANGED (step 4): column letters sit at the right end of each third in the top strip, not centred, so the time on the left never runs into "A" (portrait cells are 360 px wide). Each snapshot's size is read, so mixed engine/fill snapshot sizes each get their own fit.
-- Local pre-check (from the Silent Eyes session): after step 4, run the barking kitten https://vt.tiktok.com/ZSsEvewuS/ through the Claude Code skill before Aya's step 6; an extra check, not her verdict.
+- Local pre-check (from the Silent Eyes session), run after step 4 on this PC with the barking kitten https://vt.tiktok.com/ZSsEvewuS/: exit 2, label "id not proven", failed exactly same-video + content-match, same-title passed. Local Whisper heard 16 words of made-up prices ("$10.00", "$15.00") over the barks, verdict "speech", so here the run reaches the eyes through the vouch rule, not the barely-heard rule (claude.ai heard one "Oh"). quiet-gaps, fill-frames (116 at 4/s) and sheets (13 sheets) all ran; the caption "This kitten grew up with dogs and now she barks" is fully readable with labels in the margin. CHANGED: just watch now calls a repeated line nothing on screen explains a likely mishearing, not speech, so the pack never quotes "$10.00" as said. The pack itself was not written here; that is step 6.
 
 ## LATER
+- Whisper makes up words over animal sounds and music ("$10.00" over barks), and the engine's junk check passes them as speech; a run-side flag for a short repeated line could catch it before the exit rules.
 - Shrink a part-empty last sheet instead of padding it with black cells.
 
 ## NOTED

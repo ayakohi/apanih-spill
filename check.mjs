@@ -107,6 +107,7 @@ for (const [name, text, head] of [['SKILL.md', skill, '4W'], [chatPath, chat, '5
   const parts = ['**Beats.**', '**Interpretation.**', '**Caught and missed.**', '**Opinion.**'].map((w) => jw.indexOf(w));
   need(parts.every((i) => i >= 0) && parts.every((v, i, a) => i === 0 || a[i - 1] < v), `${name}: just watch pack parts in order: beats, interpretation, caught and missed, opinion`);
   need(/own voice/.test(jw), `${name}: the opinion is in the model's own voice`);
+  need(/likely mishearing of a sound, not speech/.test(jw) && /one wording or several/.test(jw) && /fit nothing happening in the clip/.test(jw) && /quote none of them as said/.test(jw), `${name}: a run of repeated short lines (one wording or several) that fit nothing in the clip is a likely mishearing, quoted as none said`);
   need(/^- (?:\*\*)?Just watch:(?:\*\*)?[^\n]*beats[^\n]*interpretation[^\n]*caught and missed[^\n]*opinion/m.test(text), `${name}: the pack section has a just-watch line in order`);
   need(/truly wordless[^\n]*just watch/.test(text), `${name}: a truly wordless clip goes to just watch`);
   need(/mouth open, not the bark/.test(text), `${name}: names the sound limit (a mouth open, not the bark)`);

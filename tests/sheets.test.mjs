@@ -45,17 +45,38 @@ for (const [n, want] of [[1, 1], [9, 1], [10, 2]]) {
   });
 }
 
-test('grid lines sit at the thirds of a cell', () => {
+// Where the picture sits inside a cell: a top strip of 28 px and a left strip of 24 px hold the labels,
+// and the picture is fitted (even sizes) and centred in the rest, as sheets.mjs does.
+const TOP = 28, LEFT = 24;
+function picture(iw, ih, W = 512, H = 288) {
+  const PW = W - LEFT, PH = H - TOP, k = Math.min(PW / iw, PH / ih);
+  const sw = 2 * Math.floor((iw * k) / 2), sh = 2 * Math.floor((ih * k) / 2);
+  return { x: LEFT + Math.floor((PW - sw) / 2), y: TOP + Math.floor((PH - sh) / 2), w: sw, h: sh };
+}
+const isYellow = ([r, g, b]) => r > 180 && g > 150 && b < 120;
+const nearLine = (file, xs, y) => xs.some((x) => isYellow(pixel(file, x, y)));
+const around = (v) => [v - 2, v - 1, v, v + 1, v + 2];
+
+test("grid lines sit at the thirds of the picture, and the labels sit in the margin, not on it", () => {
   const run = runWith(1);
   assert.equal(sheets(run, '0', '1', '--name', 'g').status, 0);
   const file = join(run, JSON.parse(readFileSync(join(run, 'sheets.json'), 'utf8')).sheets[0].file);
-  // The first cell is 512×288: vertical grid lines near x = 171 and 341, horizontal near y = 96 and 192.
-  const onLine = (pts) => pts.some(([x, y]) => { const [r, g, b] = pixel(file, x, y); return r > 180 && g > 150 && b < 120; });
-  assert.ok(onLine([[169, 150], [170, 150], [171, 150], [172, 150]]), 'vertical line at one third');
-  assert.ok(onLine([[340, 150], [341, 150], [342, 150], [343, 150]]), 'vertical line at two thirds');
-  assert.ok(onLine([[256, 95], [256, 96], [256, 97], [256, 98]]), 'horizontal line at one third');
-  const [, , b] = pixel(file, 256, 140);
-  assert.ok(b > 200, 'inside a cell stays white');
+  const p = picture(640, 360);
+  const midY = p.y + Math.round(p.h / 2) + 10;
+  assert.ok(nearLine(file, around(p.x + Math.round(p.w / 3)), midY), 'vertical line at one third');
+  assert.ok(nearLine(file, around(p.x + Math.round((2 * p.w) / 3)), midY), 'vertical line at two thirds');
+  assert.ok(around(p.y + Math.round(p.h / 3)).some((y) => isYellow(pixel(file, p.x + 60, y))), 'horizontal line at one third');
+  for (const [x, y] of [[p.x + 8, p.y + 8], [p.x + 20, p.y + 14], [p.x + 60, p.y + 40]]) {
+    const [r, g, b] = pixel(file, x, y);
+    assert.ok(r > 200 && g > 200 && b > 200, `the picture's top-left stays white at ${x},${y} (no label on it), got ${r},${g},${b}`);
+  }
+  for (const [x, y] of [[300, 2], [2, p.y + 100], [LEFT - 2, 2]]) {
+    const [r, g, b] = pixel(file, x, y);
+    assert.ok(r < 60 && g < 60 && b < 60, `the margin at ${x},${y} is dark, got ${r},${g},${b}`);
+  }
+  const bright = (x0, x1, y0, y1) => { for (let x = x0; x <= x1; x += 2) for (let y = y0; y <= y1; y += 2) if (Math.max(...pixel(file, x, y)) > 150) return true; return false; };
+  assert.ok(bright(2, 90, 6, 22), 'the time is drawn in the top strip');
+  assert.ok(bright(4, 20, p.y + 30, p.y + 56), 'row 1 is named in the left strip');
 });
 
 test('on a 4:3 snapshot the grid follows the picture, not the letterbox', () => {
@@ -65,11 +86,11 @@ test('on a 4:3 snapshot the grid follows the picture, not the letterbox', () => 
   writeFileSync(join(run, 'fill.json'), JSON.stringify({ frames: [{ seconds: 0, file: 'fill/f.jpg' }] }));
   assert.equal(sheets(run, '0', '0', '--name', 'q').status, 0);
   const file = join(run, 'sheets', 'q_01.jpg');
-  // 640×480 scales to 384×288 inside the 512×288 cell, 64 px of letterbox each side: lines near x = 192 and 320.
-  const yellowAt = (x, y) => { const [r, g, b] = pixel(file, x, y); return r > 180 && g > 150 && b < 120; };
-  assert.ok([190, 192, 194].some((x) => yellowAt(x, 150)), 'line at one third of the picture');
-  assert.ok([318, 320, 322].some((x) => yellowAt(x, 150)), 'line at two thirds of the picture');
-  assert.ok(![168, 170, 172].some((x) => yellowAt(x, 150)), 'no line at one third of the padded cell');
+  const p = picture(640, 480);
+  const y = p.y + 150;
+  assert.ok(nearLine(file, around(p.x + Math.round(p.w / 3)), y), 'line at one third of the picture');
+  assert.ok(nearLine(file, around(p.x + Math.round((2 * p.w) / 3)), y), 'line at two thirds of the picture');
+  assert.ok(!nearLine(file, around(Math.round(512 / 3)), y), 'no line at one third of the whole cell');
 });
 
 test('a zoom of B2 cuts the centre third at full size', () => {
@@ -117,6 +138,6 @@ test('without labels (no drawtext), sheets still draw the grid and sheets.json k
   assert.deepEqual(cells.map((c) => c.time), Array.from({ length: 10 }, (_, i) => `0:${String(i).padStart(2, '0')}.000`));
   assert.equal(cells[4].position, 'cell 5 (row 2, column 2)');
   const file = join(run, j.sheets[0].file);
-  const yellowAt = (x, y) => { const [rr, g, b] = pixel(file, x, y); return rr > 180 && g > 150 && b < 120; };
-  assert.ok([169, 170, 171, 172].some((x) => yellowAt(x, 150)), 'the grid is still drawn');
+  const p = picture(640, 360);
+  assert.ok(nearLine(file, around(p.x + Math.round(p.w / 3)), p.y + 150), 'the grid is still drawn');
 });

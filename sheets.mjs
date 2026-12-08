@@ -86,11 +86,21 @@ if (!shots.length) fail(`no snapshots between ${clock(from)} and ${clock(to)}; r
 if (shots.length > MAX_SNAPSHOTS) fail(`${shots.length} snapshots in that range, more than ${MAX_SNAPSHOTS}; pick a shorter range`);
 for (const s of shots) if (!existsSync(join(run, s.file))) fail(`snapshot missing on disk: ${s.file}`);
 
+const sizeOf = (file) => {
+  const m = /, (\d+)x(\d+)/.exec(spawnSync(ffmpeg, ['-hide_banner', '-i', join(run, file)], { encoding: 'utf8' }).stderr ?? '');
+  if (!m) fail(`cannot read the size of ${file}`);
+  return [Number(m[1]), Number(m[2])];
+};
 // Cell shape from the first snapshot: portrait 360×640, otherwise 512×288 (a sheet stays near 1.5k px).
-const probe = spawnSync(ffmpeg, ['-hide_banner', '-i', join(run, shots[0].file)], { encoding: 'utf8' }).stderr ?? '';
-const dims = /, (\d+)x(\d+)/.exec(probe);
-if (!dims) fail(`cannot read the size of ${shots[0].file}`);
-const [W, H] = Number(dims[2]) > Number(dims[1]) ? [360, 640] : [512, 288];
+const [W, H] = (([w, h]) => (h > w ? [360, 640] : [512, 288]))(sizeOf(shots[0].file));
+// Each cell keeps its labels in a margin, off the picture: a top strip (the time on the left, A B C over the
+// picture's thirds) and a left strip (1 2 3). The picture is fitted, at even sizes, and centred in the rest.
+const TOP = 28, LEFT = 24, PW = W - LEFT, PH = H - TOP;
+const placeOf = ([iw, ih]) => {
+  const k = Math.min(PW / iw, PH / ih);
+  const w = 2 * Math.floor((iw * k) / 2), h = 2 * Math.floor((ih * k) / 2);
+  return { x: LEFT + Math.floor((PW - w) / 2), y: TOP + Math.floor((PH - h) / 2), w, h };
+};
 
 // Why there are no labels, or null when there are.
 let noLabels = process.env.APANIH_NO_LABELS ? 'no labels: APANIH_NO_LABELS is set'
@@ -98,20 +108,25 @@ let noLabels = process.env.APANIH_NO_LABELS ? 'no labels: APANIH_NO_LABELS is se
 let fontFile = '';
 if (!noLabels) { try { fontFile = labelFont(); } catch (e) { noLabels = `no labels: ${e.message}`; } }
 const font = fontFile.replace(/\\/g, '/').replace(/:/g, '\\:');
-const text = (t, x, y, size, color) => `drawtext=fontfile='${font}':text='${t.replace(/:/g, '\\:')}':x=${x}:y=${y}:fontsize=${size}:fontcolor=${color}:box=1:boxcolor=black@0.6:boxborderw=3`;
-const labels = [];
-if (!noLabels) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) labels.push(text(`${'ABC'[c]}${r + 1}`, `${c}*w/3+5`, `${r}*h/3+5`, 14, 'yellow'));
-// The grid is drawn on the snapshot itself, before any letterbox padding, so its thirds match what --zoom cuts.
-const cellFilter = (t) => [
-  `scale=${W}:${H}:force_original_aspect_ratio=decrease`, 'drawgrid=w=iw/3:h=ih/3:t=2:c=yellow@0.9', ...labels,
-  `pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=black`,
-  ...(noLabels ? [] : [text(clock(t), '(w-text_w)/2', 'h-text_h-8', 22, 'white')]),
+const text = (t, x, y, size, color) => `drawtext=fontfile='${font}':text='${t.replace(/:/g, '\\:')}':x=${x}:y=${y}:fontsize=${size}:fontcolor=${color}`;
+// The labels for one cell, all in the margin. Column letters sit at the right end of each third, so the
+// time on the left of the top strip never runs into "A".
+const labelsFor = (t, p) => noLabels ? [] : [
+  text(clock(t), 4, `(${TOP}-text_h)/2`, 16, 'white'),
+  ...[0, 1, 2].map((c) => text('ABC'[c], `${p.x + Math.round(((c + 1) * p.w) / 3)}-text_w-6`, `(${TOP}-text_h)/2`, 14, 'yellow')),
+  ...[0, 1, 2].map((r) => text(String(r + 1), `(${LEFT}-text_w)/2`, `${p.y + Math.round(((r + 0.5) * p.h) / 3)}-text_h/2`, 14, 'yellow')),
+];
+// The grid is drawn on the snapshot itself, before any padding, so its thirds match what --zoom cuts.
+const cellFilter = (t, p) => [
+  `scale=${p.w}:${p.h}`, 'drawgrid=w=iw/3:h=ih/3:t=2:c=yellow@0.9',
+  `pad=${W}:${H}:${p.x}:${p.y}:color=black`,
+  ...labelsFor(t, p),
 ].join(',');
 
 mkdirSync(outDir, { recursive: true });
 const tmp = mkdtempSync(join(outDir, 'cells-'));
 try {
-  shots.forEach((s, i) => ff(['-i', join(run, s.file), '-vf', cellFilter(s.seconds), '-frames:v', '1', join(tmp, `c_${String(i + 1).padStart(4, '0')}.png`)]));
+  shots.forEach((s, i) => ff(['-i', join(run, s.file), '-vf', cellFilter(s.seconds, placeOf(sizeOf(s.file))),'-frames:v', '1', join(tmp, `c_${String(i + 1).padStart(4, '0')}.png`)]));
   // Pad the last sheet with blank cells so it is a full 3×3.
   for (let i = shots.length; i % 9 !== 0; i++) ff(['-f', 'lavfi', '-i', `color=c=black:s=${W}x${H}:d=1`, '-frames:v', '1', join(tmp, `c_${String(i + 1).padStart(4, '0')}.png`)]);
   for (const old of readdirSync(outDir)) if (old.startsWith(`${name}_`) && old.endsWith('.jpg')) rmSync(join(outDir, old));

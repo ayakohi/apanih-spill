@@ -1,6 +1,6 @@
 # apanih-spill
 
-*by ayakohi and Cygnus*
+*by ayakohi and Cygnus* · version 0.3.0 · [changelog](CHANGELOG.md)
 
 Paste a video link in Claude Code and get its shape first: what it says, which claims hold up, then what it could become, as several different shapes, each stress-tested, with the principles underneath and a few sideways offers. Comparing it with what you already have comes last, as a filter, never a gate.
 

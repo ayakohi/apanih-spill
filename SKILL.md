@@ -1,6 +1,8 @@
 ---
 name: apanih-spill
 description: Unpack a pasted video link in Claude Code, spill first. Use when the user pastes a TikTok, YouTube or Instagram link, or says "apanih", "apa nih", "what's this video" or "unpack this video", in Claude Code on this computer. Runs the Apanih engine, checks the video's claims, then spills what the video could become (shapes, principles, sideways offers) before any comparison with the user's own setup. Quick mode on request.
+metadata:
+  version: "0.3.0"
 ---
 
 # apanih-spill

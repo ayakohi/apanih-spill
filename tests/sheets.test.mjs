@@ -104,3 +104,19 @@ test('a range with no snapshots fails loudly', () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /no snapshots/);
 });
+
+test('without labels (no drawtext), sheets still draw the grid and sheets.json keeps every time and position', () => {
+  const run = runWith(10);
+  const r = spawnSync(process.execPath, [SCRIPT, run, '0', '10', '--name', 'n'], { encoding: 'utf8', env: { ...process.env, APANIH_NO_LABELS: '1' } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /no labels/);
+  const j = JSON.parse(readFileSync(join(run, 'sheets.json'), 'utf8'));
+  assert.equal(j.sheets.length, 2);
+  for (const s of j.sheets) assert.match(s.labels, /^no labels/);
+  const cells = j.sheets.flatMap((s) => s.cells);
+  assert.deepEqual(cells.map((c) => c.time), Array.from({ length: 10 }, (_, i) => `0:${String(i).padStart(2, '0')}.000`));
+  assert.equal(cells[4].position, 'cell 5 (row 2, column 2)');
+  const file = join(run, j.sheets[0].file);
+  const yellowAt = (x, y) => { const [rr, g, b] = pixel(file, x, y); return rr > 180 && g > 150 && b < 120; };
+  assert.ok([169, 170, 171, 172].some((x) => yellowAt(x, 150)), 'the grid is still drawn');
+});

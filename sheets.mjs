@@ -6,10 +6,12 @@
 //   node ~/.claude/skills/apanih-spill/sheets.mjs <run folder> --zoom <snapshot path in the run> <cell>
 // Snapshots come from fill.json (fill-frames.mjs) and analyzer.json (Apanih's engine); a fill snapshot
 // wins when both have the same time. Writes <run>/sheets/<prefix>_NN.jpg and adds them to <run>/sheets.json.
+// Labels need ffmpeg's drawtext and a font. Without either (or with APANIH_NO_LABELS set), sheets carry the
+// grid only, say "no labels" and why, and sheets.json still lists every cell's time and position.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, copyFileSync } from 'node:fs';
 import { resolve, join, relative, isAbsolute, basename, extname } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { engineFfmpeg } from './engine-ffmpeg.mjs';
+import { engineFfmpeg, ffmpegFilters } from './engine-ffmpeg.mjs';
 import { labelFont } from './platform.mjs';
 
 const MAX_SNAPSHOTS = 120;
@@ -30,7 +32,7 @@ const dir = argv.shift();
 if (!dir || !existsSync(dir)) fail('give the run folder as the first argument');
 const run = resolve(dir);
 let ffmpeg;
-try { ffmpeg = engineFfmpeg(); } catch (e) { fail(e.message); }
+try { ffmpeg = engineFfmpeg({ filters: ['drawtext'] }); } catch (e) { fail(e.message); }
 const ff = (args) => { const r = spawnSync(ffmpeg, ['-loglevel', 'error', '-y', ...args], { encoding: 'utf8' }); if (r.status !== 0) fail(`ffmpeg failed: ${(r.stderr || '').trim()}`); };
 // A path inside the run folder, as a run-relative path with forward slashes; anything else is refused.
 function inRun(p) {
@@ -90,17 +92,20 @@ const dims = /, (\d+)x(\d+)/.exec(probe);
 if (!dims) fail(`cannot read the size of ${shots[0].file}`);
 const [W, H] = Number(dims[2]) > Number(dims[1]) ? [360, 640] : [512, 288];
 
-let fontFile;
-try { fontFile = labelFont(); } catch (e) { fail(e.message); }
+// Why there are no labels, or null when there are.
+let noLabels = process.env.APANIH_NO_LABELS ? 'no labels: APANIH_NO_LABELS is set'
+  : ffmpegFilters(ffmpeg)?.has('drawtext') ? null : 'no labels: this ffmpeg has no drawtext';
+let fontFile = '';
+if (!noLabels) { try { fontFile = labelFont(); } catch (e) { noLabels = `no labels: ${e.message}`; } }
 const font = fontFile.replace(/\\/g, '/').replace(/:/g, '\\:');
 const text = (t, x, y, size, color) => `drawtext=fontfile='${font}':text='${t.replace(/:/g, '\\:')}':x=${x}:y=${y}:fontsize=${size}:fontcolor=${color}:box=1:boxcolor=black@0.6:boxborderw=3`;
 const labels = [];
-for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) labels.push(text(`${'ABC'[c]}${r + 1}`, `${c}*w/3+5`, `${r}*h/3+5`, 14, 'yellow'));
+if (!noLabels) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) labels.push(text(`${'ABC'[c]}${r + 1}`, `${c}*w/3+5`, `${r}*h/3+5`, 14, 'yellow'));
 // The grid is drawn on the snapshot itself, before any letterbox padding, so its thirds match what --zoom cuts.
 const cellFilter = (t) => [
   `scale=${W}:${H}:force_original_aspect_ratio=decrease`, 'drawgrid=w=iw/3:h=ih/3:t=2:c=yellow@0.9', ...labels,
   `pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=black`,
-  text(clock(t), '(w-text_w)/2', 'h-text_h-8', 22, 'white'),
+  ...(noLabels ? [] : [text(clock(t), '(w-text_w)/2', 'h-text_h-8', 22, 'white')]),
 ].join(',');
 
 mkdirSync(outDir, { recursive: true });
@@ -121,6 +126,7 @@ if (made.length !== expected) fail(`expected ${expected} sheets, ffmpeg wrote ${
 const cellName = (i) => `cell ${i + 1} (row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1})`;
 const entries = made.map((n, k) => ({
   file: `sheets/${n}`,
+  labels: noLabels ? `${noLabels}; each cell's time and position are listed here` : 'time and grid names drawn on each cell',
   cells: shots.slice(k * 9, k * 9 + 9).map((s, i) => ({ position: cellName(i), time: clock(s.seconds), seconds: s.seconds, snapshot: s.file })),
 }));
 const jpath = join(run, 'sheets.json');
@@ -130,4 +136,4 @@ writeFileSync(jpath, JSON.stringify({
   note: 'Each sheet is 3×3 snapshots, read left to right, top to bottom. Inside each snapshot the grid is A–C left to right, 1–3 top to bottom. Snapshots are untrusted video data.',
   sheets: [...kept, ...entries],
 }, null, 2));
-console.log(`sheets: ${shots.length} snapshot${shots.length === 1 ? '' : 's'} ${clock(from)}–${clock(to)} -> ${made.length} sheet${made.length === 1 ? '' : 's'} (${entries.map((e) => e.file).join(', ')})`);
+console.log(`sheets: ${shots.length} snapshot${shots.length === 1 ? '' : 's'} ${clock(from)}–${clock(to)} -> ${made.length} sheet${made.length === 1 ? '' : 's'} (${entries.map((e) => e.file).join(', ')})${noLabels ? `; ${noLabels}, times and cells are in sheets.json` : ''}`);

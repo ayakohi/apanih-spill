@@ -34,7 +34,7 @@ Done when:
 ## STEPS
 - [x] 1. Exit rules in both skills: under-5-word transcript counts as unheard/wordless; user-vouch resume at the eyes with its label; bundled scripts only · files: SKILL.md, chat SKILL.md, check.mjs · CHECK: `node check.mjs` asserts the word threshold, the vouch path (only those two failures, same-title passed, label, resume at the eyes step by name) and the no-substitute line naming the bundled scripts and the engine-snapshot fallback, in both skills
 - [x] 2. Just watch mode in both skills, with its trigger (no checkable claims, or asked), its pack (beats · interpretation · what the watching caught and missed · opinion in own voice) and the sound limit · files: SKILL.md, chat SKILL.md, README.md, check.mjs · CHECK: `node check.mjs` asserts the mode, its trigger, its pack lines in order, and the sound limit in both skills and the README
-- [ ] 3. `engineFfmpeg({ filters })` returns the first candidate (APANIH_FFMPEG, engine's, PATH) that has every named filter, else the first that runs; sheets asks for drawtext and, without it, draws grid only and says so · files: engine-ffmpeg.mjs, sheets.mjs, tests/ffmpeg.test.mjs, tests/sheets.test.mjs · CHECK: `node --test` — a fake ffmpeg without drawtext (a small script that answers `-filters`) is skipped for one with it; with only the fake one, sheets.mjs still writes sheets, and sheets.json notes "no labels" and still lists every cell's time and position
+- [x] 3. `engineFfmpeg({ filters })` returns the first candidate (APANIH_FFMPEG, engine's, PATH) that has every named filter, else the first that runs; sheets asks for drawtext and, without it, draws grid only and says so · files: engine-ffmpeg.mjs, sheets.mjs, tests/ffmpeg.test.mjs, tests/sheets.test.mjs · CHECK: `node --test` — a fake ffmpeg without drawtext (a small script that answers `-filters`) is skipped for one with it; with only the fake one, sheets.mjs still writes sheets, and sheets.json notes "no labels" and still lists every cell's time and position
 - [ ] 4. Sheet margins: each cell gets a top strip (time on the left, A B C over the picture's thirds) and a left strip (1 2 3), the picture placed inside; grid still on the picture · files: sheets.mjs, tests/sheets.test.mjs · CHECK: `node --test` — on a white snapshot, the margin pixels are dark and the picture's top-left corner region stays white (no label on it); grid lines sit at the picture's thirds; zoom unchanged
 - [ ] 5. Version 0.4.0: changelog, README, both skills, zip · files: CHANGELOG.md, README.md, SKILL.md, chat SKILL.md · CHECK: `node check.mjs`, `node --test`, `bash build-chat-zip.sh` passes, and the zip's SKILL.md says version 0.4.0 and carries the just-watch section
 - [ ] 6. Real runs on claude.ai, Aya: the barking kitten (just watch, eyes via the scripts, sheets drawn) and one talky tech video (spill unchanged) · files: none · CHECK: the kitten run (a) goes past the exit-2 stop because its transcript is one word, (b) shows quiet-gaps.mjs, fill-frames.mjs and sheets.mjs among the commands, with no home-made tiler, (c) returns a pack with beats, interpretation, what was caught and missed, and an opinion; the tech video still returns claims and spill. Aya pastes the command list; her verdict goes under DECISIONS in her words
@@ -45,6 +45,8 @@ Done when:
 
 ## DECISIONS
 - Mode: build-kit. From Aya's claude.ai cat test, 2026-12-08; the cloud Claude's own report named the bugs.
+- CHANGED (step 3): a fake ffmpeg script cannot be spawned on Windows without a shell, so tests/ffmpeg.test.mjs hands engineFfmpeg a candidate list and a fake filter probe, and the grid-only sheets test uses APANIH_NO_LABELS. No font now also means grid-only sheets instead of a failure.
+- Local pre-check (from the Silent Eyes session): after step 4, run the barking kitten https://vt.tiktok.com/ZSsEvewuS/ through the Claude Code skill before Aya's step 6; an extra check, not her verdict.
 
 ## LATER
 - Shrink a part-empty last sheet instead of padding it with black cells.
@@ -52,4 +54,4 @@ Done when:
 ## NOTED
 
 ## WHERE IT STANDS
-Steps 1–2 done (exit rules; just watch mode with the sound limit). Next: step 3, ffmpeg chosen by filters.
+Steps 1–3 done (exit rules; just watch with the sound limit; ffmpeg chosen by filters, grid-only sheets without drawtext). Next: step 4, labels in a margin.

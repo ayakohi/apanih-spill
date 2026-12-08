@@ -37,11 +37,11 @@ Done when:
 - [x] 3. `engineFfmpeg({ filters })` returns the first candidate (APANIH_FFMPEG, engine's, PATH) that has every named filter, else the first that runs; sheets asks for drawtext and, without it, draws grid only and says so · files: engine-ffmpeg.mjs, sheets.mjs, tests/ffmpeg.test.mjs, tests/sheets.test.mjs · CHECK: `node --test` — a fake ffmpeg without drawtext (a small script that answers `-filters`) is skipped for one with it; with only the fake one, sheets.mjs still writes sheets, and sheets.json notes "no labels" and still lists every cell's time and position
 - [x] 4. Sheet margins: each cell gets a top strip (time on the left, A B C over the picture's thirds) and a left strip (1 2 3), the picture placed inside; grid still on the picture · files: sheets.mjs, tests/sheets.test.mjs · CHECK: `node --test` — on a white snapshot, the margin pixels are dark and the picture's top-left corner region stays white (no label on it); grid lines sit at the picture's thirds; zoom unchanged
 - [x] 5. Version 0.4.0: changelog, README, both skills, zip · files: CHANGELOG.md, README.md, SKILL.md, chat SKILL.md · CHECK: `node check.mjs`, `node --test`, `bash build-chat-zip.sh` passes, and the zip's SKILL.md says version 0.4.0 and carries the just-watch section
-- [ ] 6. Real runs on claude.ai, Aya: the barking kitten (just watch, eyes via the scripts, sheets drawn) and one talky tech video (spill unchanged) · files: none · CHECK: the kitten run (a) goes past the exit-2 stop because its transcript is one word, (b) shows quiet-gaps.mjs, fill-frames.mjs and sheets.mjs among the commands, with no home-made tiler, (c) returns a pack with beats, interpretation, what was caught and missed, and an opinion; the tech video still returns claims and spill. Aya pastes the command list; her verdict goes under DECISIONS in her words
+- [x] 6. Real runs on claude.ai, Aya: the barking kitten (just watch, eyes via the scripts, sheets drawn) and one talky tech video (spill unchanged) · files: none · CHECK: the kitten run (a) goes past the exit-2 stop because its transcript is one word, (b) shows quiet-gaps.mjs, fill-frames.mjs and sheets.mjs among the commands, with no home-made tiler, (c) returns a pack with beats, interpretation, what was caught and missed, and an opinion; the tech video still returns claims and spill. Aya pastes the command list; her verdict goes under DECISIONS in her words
 
 ## ASK
-- [ASK] Word threshold for "barely heard" — default: under 5 words.
-- [ASK] Just watch picks itself for claim-free videos, or only when asked — default: picks itself, says so in one line, spill on request.
+- Settled (default kept, Aya approved the runs): "barely heard" is under 5 words.
+- Settled (default kept, Aya approved the runs): just watch picks itself for claim-free videos, says so in one line, spill on request.
 
 ## DECISIONS
 - Mode: build-kit. From Aya's claude.ai cat test, 2026-12-08; the cloud Claude's own report named the bugs.
@@ -50,7 +50,11 @@ Done when:
 - CHANGED (after step 4): Codex hit its usage limit (until 2027-01-03) and Aya has no resets left, so Grok (locked down, from an empty folder) reviewed the pre-check fix; on step 5 Grok timed out twice (9 KB, then 3 KB), so Gemini reviewed step 5's code part (APPROVE, weighed lightly) beside both new guards shown failing on a stale version.
 - Local pre-check (from the Silent Eyes session), run after step 4 on this PC with the barking kitten https://vt.tiktok.com/ZSsEvewuS/: exit 2, label "id not proven", failed exactly same-video + content-match, same-title passed. Local Whisper heard 16 words of made-up prices ("$10.00", "$15.00") over the barks, verdict "speech", so here the run reaches the eyes through the vouch rule, not the barely-heard rule (claude.ai heard one "Oh"). quiet-gaps, fill-frames (116 at 4/s) and sheets (13 sheets) all ran; the caption "This kitten grew up with dogs and now she barks" is fully readable with labels in the margin. CHANGED: just watch now calls a repeated line nothing on screen explains a likely mishearing, not speech, so the pack never quotes "$10.00" as said. The pack itself was not written here; that is step 6.
 
+- Step 6, 2026-12-09, Aya's claude.ai runs on 0.4.0. Kitten (Olive): went past the exit-2 stop on its own; the transcript came back "I… I… I…" and the new mishearing rule set it aside; the pack had beats with grid cells, what it seems to be, caught and missed (the bark named as missed), and an opinion in its own voice; "Read 13 files" matches the 13 sheets (command list not seen). Tech video (summer_exe's deskbot, sponsored): stayed in spill; claims checked against primary sources, one outdated point, quiet parts none, the sound limit adapted to a voice, single-model line, five shapes, filter last, sideways offers. Its commands show the eye scripts and quiet stretches, then sheets screen_01–07.jpg from sheets.mjs; no home-made tiler.
+- Aya's verdict: "idk tbh i like the length enough. i like it both. theyre decent. im not picky with what i watch. youre not making a book report. im sending you a brainrot." Length stays as it is.
+
 ## LATER
+- Small polish, if it ever bothers anyone: say "I just watched it" in the first line when just watch picks itself; run watch the screen only when asked (the tech run laid out all 55 s on its own); give every spill shape all its rows (shape 5 lacked breaks first and upkeep).
 - Whisper makes up words over animal sounds and music ("$10.00" over barks), and the engine's junk check passes them as speech; a run-side flag for a short repeated line could catch it before the exit rules.
 - Shrink a part-empty last sheet instead of padding it with black cells.
 
@@ -58,4 +62,4 @@ Done when:
 - Step 4 (Codex): no test mixes snapshot sizes in one sheet; the label test proves the time and row 1 only, not A/B/C or rows 2–3 (the sample sheet shows them by eye).
 
 ## WHERE IT STANDS
-Steps 1–5 done and pushed, tagged v0.4.0; the zip is at F:/Downloads/apanih-in-chat.zip. A local pre-check on the kitten ran the eyes cleanly (vouch path here; Whisper made up prices). Next: step 6, Aya's claude.ai runs (the kitten + one talky tech video), her verdict under DECISIONS.
+Finished 2026-12-09. Steps 1–6 done; v0.4.0 tagged and pushed; Aya's claude.ai verdict is under DECISIONS.

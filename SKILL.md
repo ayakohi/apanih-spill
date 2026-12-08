@@ -2,7 +2,7 @@
 name: apanih-spill
 description: Unpack a pasted video link in Claude Code, spill first. Use when the user pastes a TikTok, YouTube or Instagram link, or says "apanih", "apa nih", "what's this video" or "unpack this video", in Claude Code on this computer. Runs the Apanih engine, checks the video's claims, then spills what the video could become (shapes, principles, sideways offers) before any comparison with the user's own setup. Quick mode on request.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # apanih-spill
@@ -57,7 +57,8 @@ mkdir -p ~/.apanih/runs && cd ~/.apanih && PATH="$S:$PATH" env -u OPENAI_API_KEY
 The run takes a few minutes. Then follow step 1 of Apanih's SKILL.md for the result:
 - Exit 0: carry on. Repeat `manifest.json`'s accuracy label exactly as written.
 - Exit 1 or 2: a degraded run. Say plainly what failed, write the short degraded pack, and stop there.
-- Wordless clip (the one exception): exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, and `transcript_check.verdict` is `no-speech` or `junk`. That is Apanih's documented wordless-clip limit (`~/.apanih/engine/docs/limits.md`): no speech and a caption of mostly hashtags. Repeat the accuracy label exactly as written (eg. "id not proven") and say it may not be the video the user meant, then run 2b and describe only. Skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop.
+- Wordless clip (the one exception): exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, `same-title` passed, and `transcript_check.verdict` is `no-speech` or `junk`. That is Apanih's documented wordless-clip limit (`~/.apanih/engine/docs/limits.md`): no speech and a caption of mostly hashtags. Repeat the accuracy label exactly as written (eg. "id not proven") and say it may not be the video the user meant, then run 2b first. If the snapshots show nobody talking and no subtitles running, it is truly wordless: describe only, and skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop.
+  - Unheard, not wordless: when the snapshots show someone talking to camera or subtitles running, the speech was not captured (eg. Whisper failed), not absent. Say "speech not captured", then carry on with steps 3 to 5 in the mode asked, building only on what is on screen, and mark every claim "on-screen only".
 
 ## 2b. Quiet parts
 

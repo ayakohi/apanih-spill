@@ -2,6 +2,10 @@
 
 apanih-spill, by ayakohi and Cygnus. Runs [Apanih](https://github.com/SolanceLab/apanih) by House of Solance, unchanged.
 
+## 0.3.1 — 2026-12-08
+- **Unheard is not wordless.** A video that fails Apanih's check only because its speech wasn't captured (people talking or subtitles running in the snapshots) now gets claims and spill built on what is on screen, marked "on-screen only". Describe-only stays for truly wordless clips. Found on Aya's first claude.ai run.
+- **claude.ai gets speech-to-text:** `apanih-in-chat` installs the light Whisper (whisper-ctranslate2, `base`) when the chat can reach `huggingface.co`, and says which sites to allow when it can't.
+
 ## 0.3.0 — 2026-12-08
 - **Screen modes:** "watch the screen" (1 snapshot a second, the transcript beside it) and "moment" (4 a second, up to 30 s, narrated beat by beat as time · grid cell · what moves).
 - **Sheets:** 9 snapshots per image, each with its exact time and an A1…C3 grid; zoom one grid cell at full size (`sheets.mjs`).

@@ -1,6 +1,6 @@
 # apanih-spill
 
-*by ayakohi and Cygnus* · version 0.3.0 · [changelog](CHANGELOG.md)
+*by ayakohi and Cygnus* · version 0.3.1 · [changelog](CHANGELOG.md)
 
 Paste a video link in Claude Code and get its shape first: what it says, which claims hold up, then what it could become, as several different shapes, each stress-tested, with the principles underneath and a few sideways offers. Comparing it with what you already have comes last, as a filter, never a gate.
 
@@ -71,14 +71,14 @@ So you know what a pack can and can't tell you:
 - **Quick movements.** Something that happens between two snapshots (a wiggle, a blink, a fast click) can be missed at one a second. Ask for a moment on that stretch.
 - **"Quiet" means quiet in the transcript.** If the transcript stops early, a stretch marked quiet may still have someone talking; the subtitles on screen will show it, and the pack says so.
 - **Long videos.** Watch the screen covers up to 4 minutes per ask, and a moment up to 30 s. Videos over 10 minutes download only the range asked for, and their snapshot times are marked approximate.
-- **Wordless clips.** A clip with no speech and a caption of hashtags can't be proven to be the right video. You get a description only, labelled "id not proven".
+- **Wordless clips.** A clip with no speech and a caption of hashtags can't be proven to be the right video. You get a description only, labelled "id not proven". When the snapshots show someone talking or subtitles running, the speech just wasn't captured: you still get claims and spill, marked "on-screen only".
 - **Snapshot rates.** 0.5, 1, 2, 4, 5 or 8 a second, so every snapshot time stays exact.
 - **Comments.** TikTok comment text needs an Apify token, which this skill leaves off, so the pack only knows how many comments there are.
 - **Where it runs.** The eyes scripts work on Windows, Mac and Linux: `platform.mjs` picks the label font and the Python command for each, and `engine-ffmpeg.mjs` finds the engine's ffmpeg in the npx cache. Tested on Windows; Mac and Linux are untested so far. The skill's own setup commands (Git Bash, `win-launch.mjs`, `whisper-env.sh`) are Windows-shaped.
 
 ## On claude.ai
 
-`chat/apanih-in-chat/` is the claude.ai copy: Apanih in a cloud chat sandbox, with spill, the wordless rule, the eyes, and both screen modes. `bash build-chat-zip.sh` packs its SKILL.md with the eyes scripts from this folder into `F:/Downloads/apanih-in-chat.zip` for upload, so both sides run the same code. The sandbox has no speech-to-text, and it can only download from sites its allowlist reaches.
+`chat/apanih-in-chat/` is the claude.ai copy: Apanih in a cloud chat sandbox, with spill, the wordless rule, the eyes, and both screen modes. `bash build-chat-zip.sh` packs its SKILL.md with the eyes scripts from this folder into `F:/Downloads/apanih-in-chat.zip` for upload, so both sides run the same code. It can only download from sites its allowlist reaches. Speech-to-text there needs the light Whisper's speech model from Hugging Face, so it works only when the chat may reach `huggingface.co`, `*.hf.co` and `*.huggingface.co`; the skill checks and says so.
 
 ## Check
 

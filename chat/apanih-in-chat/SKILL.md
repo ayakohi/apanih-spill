@@ -2,7 +2,7 @@
 name: "apanih-in-chat"
 description: "For claude.ai cloud chats only; in Claude Code use apanih-spill. Run the Apanih video checker in a cloud chat sandbox when the user pastes a video link or says apanih / what's this video. Quick mode or spill mode, plus eyes for the silent parts and, on request, watch the screen or follow a moment. Skip if the Apanih plugin is already installed."
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # Apanih in chat (cloud sandbox)
@@ -32,9 +32,11 @@ Wildcard CDN hosts can't be probed with curl. Don't test them; list them as "als
 - TikTok: `*.tiktokcdn.com`, `*.tiktokv.com`
 - YouTube: `*.googlevideo.com`, `*.ytimg.com`
 
-**All reachable:** go to step 1.
+Optional, for speech-to-text (step 2's light Whisper downloads its speech model from Hugging Face): also test `https://huggingface.co`, and list `*.hf.co` and `*.huggingface.co` as "also allow these" for the model files.
 
-**Any refused** (`000` with a proxy refusal): stop and guide the user.
+**All video hosts reachable:** go to step 1. When only `huggingface.co` is refused, carry on and say once that speech without captions won't be transcribed in this chat unless they allow `huggingface.co`, `*.hf.co` and `*.huggingface.co`.
+
+**Any video host refused** (`000` with a proxy refusal): stop and guide the user.
 - Name the exact hosts that are missing, as a list they can copy.
 - Tell them where the allowlist lives in their host. On claude.ai: open it in a web browser, Settings > Capabilities, allowed domains. On Team or Enterprise plans an admin sets it; on the Free plan it may not be possible.
 - Troubleshoot: each subdomain is separate unless a wildcard is allowed (`tiktok.com` does not cover `www.tiktok.com`); a change may only apply to new chats.
@@ -63,6 +65,14 @@ V=$(grep -o "ENGINE_VERSION = '[^']*'" ~/dl/apanih/plugin/src/engine.js | cut -d
 env -u OPENAI_API_KEY -u APANIH_APIFY_TOKEN -u APIFY_TOKEN npx -y mcp-video-analyzer@$V --help >/dev/null
 ```
 
+**Light Whisper (speech-to-text).** TikTok often returns no captions in a sandbox, so without speech-to-text a talking video comes through as on-screen text only. Install the light Whisper (whisper-ctranslate2, MIT, no torch) and fetch its `base` speech model once:
+
+```
+pip install -q --break-system-packages whisper-ctranslate2 && python3 -c "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8')" && command -v whisper-ctranslate2
+```
+
+When it prints a path, Whisper is ready and step 3 hands it to the engine. When it fails (most often: `huggingface.co` is not allowed), carry on without it and say once that speech without captions won't be transcribed here.
+
 **On-screen text fix.** The engine's OCR (tesseract.js) downloads language files from a CDN that sandboxes usually block, and the engine then crashes with `TypeError: fetch failed` at the OCR step. Fetch the same files from npm into the engine's cache instead. The engine's default OCR language is `eng+por`; Apanih asks for `<lang>+eng` when it knows the video's language (map in `plugin/src/meta.js`). Always fetch `eng` and `por`, plus the video's Tesseract language code if known (e.g. `ind`).
 
 The engine picks its cache root in this order: `MCP_CACHE_DIR` (if an absolute path), then on Linux `XDG_CACHE_HOME` (if absolute), then `~/.cache`. Match that order:
@@ -84,11 +94,17 @@ Set `LINK` and `NAME` first. Put the link in single quotes; if it contains a sin
 LINK='https://...'
 NAME=run-1
 mkdir -p ~/runs && chmod 700 ~/runs
-cd ~ && env -u OPENAI_API_KEY -u APANIH_APIFY_TOKEN -u APIFY_TOKEN node ~/dl/apanih/plugin/src/run.js "$LINK" --out "$HOME/runs/$NAME"
+WB="$(command -v whisper-ctranslate2 || true)"
+cd ~ && env -u OPENAI_API_KEY -u APANIH_APIFY_TOKEN -u APIFY_TOKEN WHISPER_BIN="$WB" WHISPER_MODEL=base WHISPER_DEVICE=cpu WHISPER_COMPUTE=int8 node ~/dl/apanih/plugin/src/run.js "$LINK" --out "$HOME/runs/$NAME"
 ```
 
+When Whisper is installed, the engine uses it for a video with no captions; otherwise `WB` is empty, the engine skips an empty `WHISPER_BIN` (it keeps only non-empty candidates, then tries `whisper`, which isn't installed here), and the run goes on without speech-to-text.
+
 Exit 0 = go on. Exit 1 or 2 = degraded: follow the honesty rules below and stop (repo skill, step 1), with one exception:
-- Wordless clip: exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, and `transcript_check.verdict` is `no-speech` or `junk` (Apanih's documented wordless-clip limit: no speech and a caption of mostly hashtags). Repeat the accuracy label exactly as written and say it may not be the video the user meant, then run step 3b and describe only. Skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop. On exit 1, read the command's own output first: exit 1 can happen before the engine starts (bad link, metadata lookup), and then there is no `engine.log`. Read `engine.log` only if it exists.
+- Wordless clip: exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, `same-title` passed, and `transcript_check.verdict` is `no-speech` or `junk` (Apanih's documented wordless-clip limit: no speech and a caption of mostly hashtags). Repeat the accuracy label exactly as written and say it may not be the video the user meant, then run step 3b first. If the snapshots show nobody talking and no subtitles running, it is truly wordless: describe only, and skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop.
+  - Unheard, not wordless: in this sandbox an empty transcript often means the speech was not captured (no Whisper here, or it failed), not that there was none. When the snapshots show someone talking to camera or subtitles running, say "speech not captured", then carry on with steps 4 to 6 in the mode asked, building only on what is on screen, and mark every claim "on-screen only".
+
+On exit 1, read the command's own output first: exit 1 can happen before the engine starts (bad link, metadata lookup), and then there is no `engine.log`. Read `engine.log` only if it exists.
 
 ## 3b. Eyes: quiet parts and screen modes
 
@@ -144,7 +160,7 @@ Open the `moment` sheets in order and narrate one line per change: time · cell 
 - Snapshot times are exact; the edges of a quiet stretch are estimates (a spoken line's end is guessed from its length).
 - Flashing one-word-at-a-time subtitles are caught as they pass: at 1 a second you get the gist, a moment catches more.
 - A quick movement between two snapshots can be missed; a moment on that stretch catches it.
-- "Quiet" means quiet in the transcript. Here the transcript is often empty (no speech-to-text in this sandbox), so a whole video can count as quiet while someone talks.
+- "Quiet" means quiet in the transcript. When Whisper could not be set up here, the transcript is often empty, so a whole video can count as quiet while someone talks.
 - Watch the screen covers up to 4 minutes per ask, a moment up to 30 s. Videos over 10 minutes download only the range asked for, with approximate times.
 
 ## Honesty rules (always)
@@ -152,7 +168,7 @@ Open the `moment` sheets in order and narrate one line per change: time · cell 
 - Say what is **known**, what is **unknown**, and **why**, in plain words.
 - Never raise confidence above the evidence. A failed identity check means "likely the right video, but unproven", not "almost certainly".
 - Never invent speech, numbers or verdicts the video didn't show. When the transcript is empty, say "no speech captured", never "no speech" or "music only": the video may well have speech that this sandbox couldn't read. If the creator's conclusion isn't on screen, say you don't know it.
-- Cloud limit: this sandbox usually has no speech-to-text, and TikTok often returns no captions here. Speech-only content then comes through as on-screen text only, so spoken claims and the creator's own verdict can be missing. Say so, and mention that a local install (with speech-to-text) can read them.
+- Cloud limit: TikTok often returns no captions here, and speech-to-text works only when step 2's light Whisper was set up. Without it, speech-only content comes through as on-screen text only, so spoken claims and the creator's own verdict can be missing. Say so, and say what would fix it: allowing `huggingface.co`, `*.hf.co` and `*.huggingface.co`, or a local install.
 - On a degraded run, explain which check failed and what it means. Offer only: try again, or try a different link. Don't analyze further (repo rule). Apanih's own known limits are in `~/dl/apanih/docs/limits.md`: read it and point to it when relevant; don't restate it as new findings.
 
 ## 4. Read, comprehend, check claims

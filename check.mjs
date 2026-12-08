@@ -96,6 +96,23 @@ for (const [name, text, eyes] of [['SKILL.md', skill, '2b'], [chatPath, chat, '3
   need(/quiet-gaps\.mjs/.test(own) && /fill-frames\.mjs/.test(own) && /sheets\.mjs/.test(own) && /never[^\n]*(?:contact sheet|tiler)/i.test(own) && /engine's snapshots/.test(own), `${name}: bundled scripts only, never a home-made tiler, engine's snapshots on failure`);
   need(text.search(/^- Bundled scripts only:/m) > 0 && text.search(/^- Bundled scripts only:/m) < text.search(new RegExp(`^## ${eyes}\\. `, 'm')), `${name}: the bundled-scripts rule sits with the exit rules, before ${eyes}`);
 }
+// Just watch mode, both skills (0.4.0): for videos with nothing to check, or when asked.
+for (const [name, text, head] of [['SKILL.md', skill, '4W'], [chatPath, chat, '5W']]) {
+  const h = text.search(new RegExp(`^## ${head}\\. Just watch`, 'm'));
+  const jw = h < 0 ? '' : text.slice(h, h + 1 + text.slice(h + 1).search(/^## /m));
+  need(h > 0, `${name}: has a "## ${head}. Just watch" section`);
+  need(/no checkable claims/.test(jw) && /pets, memes, skits/.test(jw) && /"just watch"/.test(jw), `${name}: just watch triggers on claim-free videos (pets, memes, skits) or when asked`);
+  need(/picks itself/.test(jw) && /say so in one line/.test(jw) && /spill on request/i.test(jw), `${name}: just watch picks itself, says so in one line, spill on request`);
+  need(/no claim checks, no spill shapes/i.test(jw), `${name}: just watch runs no claim checks and no spill shapes`);
+  const parts = ['**Beats.**', '**Interpretation.**', '**Caught and missed.**', '**Opinion.**'].map((w) => jw.indexOf(w));
+  need(parts.every((i) => i >= 0) && parts.every((v, i, a) => i === 0 || a[i - 1] < v), `${name}: just watch pack parts in order: beats, interpretation, caught and missed, opinion`);
+  need(/own voice/.test(jw), `${name}: the opinion is in the model's own voice`);
+  need(/^- (?:\*\*)?Just watch:(?:\*\*)?[^\n]*beats[^\n]*interpretation[^\n]*caught and missed[^\n]*opinion/m.test(text), `${name}: the pack section has a just-watch line in order`);
+  need(/truly wordless[^\n]*just watch/.test(text), `${name}: a truly wordless clip goes to just watch`);
+  need(/mouth open, not the bark/.test(text), `${name}: names the sound limit (a mouth open, not the bark)`);
+}
+need(/mouth open, not the bark/.test(readme), 'README names the sound limit in its eyes list');
+need(/just watch/i.test(readme), 'README names just watch mode');
 const zipScript = existsSync('build-chat-zip.sh') ? readFileSync('build-chat-zip.sh', 'utf8') : '';
 for (const f of ['quiet-gaps.mjs', 'fill-frames.mjs', 'sheets.mjs', 'engine-ffmpeg.mjs', 'platform.mjs']) need(zipScript.includes(f), `build-chat-zip.sh ships ${f}`);
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {

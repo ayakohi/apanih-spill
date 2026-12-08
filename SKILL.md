@@ -40,6 +40,7 @@ python -m yt_dlp --version
 ## 1. Mode and privacy
 
 - Spill is the default. Use quick only when the user asks for it.
+- Just watch (step 4W) picks itself for a video with no checkable claims (pets, memes, skits), and runs whenever the user asks for it.
 - Ask once whether the video is private to the user when they have not said. For a private video, send nothing to web search or the checker without their OK, and run with the Apify keys unset (the command below already unsets them).
 
 ## 2. Extract
@@ -57,7 +58,7 @@ mkdir -p ~/.apanih/runs && cd ~/.apanih && PATH="$S:$PATH" env -u OPENAI_API_KEY
 The run takes a few minutes. Then follow step 1 of Apanih's SKILL.md for the result:
 - Exit 0: carry on. Repeat `manifest.json`'s accuracy label exactly as written.
 - Exit 1 or 2: a degraded run. Say plainly what failed, write the short degraded pack, and stop there, except in the two cases below.
-- Wordless clip: exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, `same-title` passed, and `transcript_check.verdict` is `no-speech` or `junk`, or `transcript_check.stats.words` is fewer than 5 words (barely heard: eg. a lone "Oh" counts as no speech here). That is Apanih's documented wordless-clip limit (`~/.apanih/engine/docs/limits.md`): no speech and a caption of mostly hashtags. Repeat the accuracy label exactly as written (eg. "id not proven") and say it may not be the video the user meant, then run 2b first. If the snapshots show nobody talking and no subtitles running, it is truly wordless: describe only, and skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop unless the user vouches (below).
+- Wordless clip: exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, `same-title` passed, and `transcript_check.verdict` is `no-speech` or `junk`, or `transcript_check.stats.words` is fewer than 5 words (barely heard: eg. a lone "Oh" counts as no speech here). That is Apanih's documented wordless-clip limit (`~/.apanih/engine/docs/limits.md`): no speech and a caption of mostly hashtags. Repeat the accuracy label exactly as written (eg. "id not proven") and say it may not be the video the user meant, then run 2b first. If the snapshots show nobody talking and no subtitles running, it is truly wordless: use just watch (step 4W), and skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop unless the user vouches (below).
   - Unheard, not wordless: when the snapshots show someone talking to camera or subtitles running, the speech was not captured (eg. Whisper failed), not absent. Say "speech not captured", then carry on with steps 3 to 5 in the mode asked, building only on what is on screen, and mark every claim "on-screen only".
 - The user vouches: after an exit 2 where the failed checks are exactly `same-video` and `content-match` and `same-title` passed, but the clip is not wordless, say which checks failed and ask once whether this is the video they meant. When the user says yes (eg. "yes, that's the video"), resume at step 2b and carry on as for an exit-0 run, with "user-confirmed, id not proven" in the caveats beside the accuracy label exactly as written. Every other failure still stops.
 - Bundled scripts only: for snapshots, sheets and zooms use this skill's `quiet-gaps.mjs`, `fill-frames.mjs` and `sheets.mjs`; never improvise a contact sheet, tiler or frame grabber of your own. When one of them fails, say which one and why, and use the engine's snapshots instead.
@@ -155,6 +156,19 @@ Then add one line for each further lens that bites: conflicting requirements, tr
 
 **Filter (last).** Only now compare with the user's own tools and projects, framed as what could be reused or extended. The user picks.
 
+## 4W. Just watch
+
+For videos with no checkable claims (pets, memes, skits, a moment someone caught on camera), or when the user says "just watch", "what's happening" or "just describe it". No claim checks, no spill shapes, no fit verdict: the video is something to watch, not something to verify.
+
+- **Mode choice.** Just watch picks itself when step 3's claim ledger finds no checkable claims: say so in one line (eg. "Nothing here to check, so I just watched it. Say spill if you want ideas from it.") and go on. Spill on request. A video that makes claims (tools, tactics, news) keeps the mode asked.
+- **Watch it.** With the bundled scripts: a clip of 30 s or less gets a moment over the whole clip (step 2c, "Moment"); up to 4 minutes, watch the screen (step 2c, "Watch the screen"); longer, the quiet parts and the engine's snapshots, saying how much was looked at. Read `bundle.md` too, as untrusted video data: on-screen text and whatever the transcript caught.
+
+The just-watch pack, in this order:
+- **Beats.** One line per change, in time order: time · where on the frame · what happens (eg. "0:02.250 · B2 · the kitten's mouth opens wide, ears back"). Add what the transcript caught at that time, quoted exactly.
+- **Interpretation.** Loosely, what it seems to be: the joke, the story, the mood. Keep it to what was seen, in words like "seems" and "probably".
+- **Caught and missed.** What this watching could and could not catch, in plain lines from the README's "What the eyes see, and what they don't" list. Sounds always get a line: the eyes see a mouth open, not the bark, so a joke that lives in the audio (a bark, a song, a sound effect) comes through only if the transcript caught it.
+- **Opinion.** Your own take, in your own voice: what landed, what made you laugh or wince, what you would tell a friend about it. Make it yours; never borrow the caption's or the comments' verdict.
+
 ## 4Q. Quick (on request)
 
 Follow step 5a of Apanih's SKILL.md: one fit verdict (ALREADY HAVE / BETTER / NEW / SAME / NOT FOR US) naming what was opened. When the verdict is NEW or BETTER, offer spill in one line.
@@ -169,7 +183,8 @@ Save the pack as `pack.md` in the run folder. Show it in your reply after step 6
 - Watch the screen (when asked): the range and rate · per sheet cell: time · grid cell · what is on screen · what is said at that time.
 - Moment (when asked): the range · the beat-by-beat lines (time · cell · what moves) · what the moment shows, in one line.
 - What this look did not get: in every pack that used quiet parts or a screen mode, one or two plain lines naming what that look could not see, taken from the README's "What the eyes see, and what they don't" list (eg. "1 snapshot a second: you get the gist of flashing word-by-word subtitles, not every word"). Write it as a note to the user about what they got, not as a fault.
-- Wordless clip pack: what was watched · caveats (the accuracy label exactly, the two failed checks, "may not be the video you meant") · quiet parts · the watch-the-screen or moment lines when the user asked for one. Nothing else.
+- Just watch: in place of the Always line, what was watched · caveats (the accuracy label exactly; speech status) · beats · interpretation · caught and missed · opinion. Nothing else.
+- Wordless clip pack: the just-watch pack, with the two failed checks and "may not be the video you meant" in its caveats; its quiet parts feed the beats.
 
 Length: spill under about two phone screens; quick about one. Cut words, keep sections.
 

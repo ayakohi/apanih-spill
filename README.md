@@ -4,7 +4,7 @@
 
 Paste a video link in Claude Code and get its shape first: what it says, which claims hold up, then what it could become, as several different shapes, each stress-tested, with the principles underneath and a few sideways offers. Comparing it with what you already have comes last, as a filter, never a gate.
 
-It runs [Apanih](https://github.com/SolanceLab/apanih) by House of Solance, unchanged, and adds **spill mode** as the default. Spill mode was made by Aya for Apanih's claude.ai chat skill (`apanih-in-chat`, merged into Apanih 0.2.0); this is its Claude Code home. Quick mode, Apanih's own one-verdict pack, is still there on request.
+It runs [Apanih](https://github.com/SolanceLab/apanih) by House of Solance, unchanged, and adds **spill mode** as the default. Spill mode was made by Aya for Apanih's claude.ai chat skill (`apanih-in-chat`, merged into Apanih 0.2.0); this is its Claude Code home. Quick mode, Apanih's own one-verdict pack, is still there on request. **Just watch** is for videos with nothing to check (pets, memes, skits): what happens beat by beat, what it seems to be, what the watching caught and missed, and the model's own take. It picks itself when a video makes no checkable claims.
 
 ## Setup (Windows)
 
@@ -44,9 +44,11 @@ flowchart TD
     S --> C
     C --> SP[4S Spill, the default<br/>shapes, stress test, Codex, sideways offers, filter last]
     C --> QK[4Q Quick, on request<br/>one fit verdict]
+    C --> JW[4W Just watch, no claims to check<br/>beats, interpretation, caught and missed, opinion]
+    JW --> P
     SP --> P([5 The pack, the one file kept])
     QK --> P
-    Q -- wordless clip: describe only --> P
+    Q -- wordless clip: just watch --> JW
 ```
 
 ## Silent eyes
@@ -55,7 +57,7 @@ Apanih reads words first: frames reach the model only when there are too few wor
 
 - **Speech without captions.** `whisper-env.sh` hands Apanih's engine the light Whisper (`base` model, on the CPU), so a video with speech but no captions still gets a transcript. Without it installed, runs still work and the pack says the speech was not transcribed.
 - **Quiet parts (automatic).** After each run, `quiet-gaps.mjs` lists every stretch of 4 s or more without speech, with the snapshots the engine saved inside it. A stretch with fewer than one snapshot per 3 s is "sparse" and gets filled at one a second. The pack describes each stretch: time, what is on screen, and where on the frame.
-- **Wordless clips.** A clip with no speech and a caption of mostly hashtags fails Apanih's identity check by design (exit 2). When those are the only failures, the skill still looks at its quiet parts, labelled "id not proven", and only describes; no claims, no spill.
+- **Wordless clips.** A clip with no speech and a caption of mostly hashtags fails Apanih's identity check by design (exit 2). When those are the only failures, the skill still looks at its quiet parts, labelled "id not proven", and just watches; no claims, no spill. A transcript of fewer than 5 words (one "Oh") counts as barely heard, so it goes the same way. When only the identity checks failed on a clip with real speech, you can vouch for it ("yes, that's the video") and the run carries on, labelled "user-confirmed, id not proven".
 - **Watch the screen (ask for it).** "Watch the screen": the whole video, or a range, at one snapshot a second, with what is said at each moment beside it.
 - **Moment (ask for it).** "Follow the clicks at 0:12–0:18": up to 30 s at four snapshots a second, narrated beat by beat as time · grid cell · what moves.
 - **The tools underneath:**
@@ -71,7 +73,8 @@ So you know what a pack can and can't tell you:
 - **Quick movements.** Something that happens between two snapshots (a wiggle, a blink, a fast click) can be missed at one a second. Ask for a moment on that stretch.
 - **"Quiet" means quiet in the transcript.** If the transcript stops early, a stretch marked quiet may still have someone talking; the subtitles on screen will show it, and the pack says so.
 - **Long videos.** Watch the screen covers up to 4 minutes per ask, and a moment up to 30 s. Videos over 10 minutes download only the range asked for, and their snapshot times are marked approximate.
-- **Wordless clips.** A clip with no speech and a caption of hashtags can't be proven to be the right video. You get a description only, labelled "id not proven". When the snapshots show someone talking or subtitles running, the speech just wasn't captured: you still get claims and spill, marked "on-screen only".
+- **Wordless clips.** A clip with no speech and a caption of hashtags can't be proven to be the right video. You get just watch, labelled "id not proven". When the snapshots show someone talking or subtitles running, the speech just wasn't captured: you still get claims and spill, marked "on-screen only".
+- **Sounds.** The eyes see a mouth open, not the bark. A joke that lives in the audio (a bark, a song, a sound effect) comes through only if the transcript caught it.
 - **Snapshot rates.** 0.5, 1, 2, 4, 5 or 8 a second, so every snapshot time stays exact.
 - **Comments.** TikTok comment text needs an Apify token, which this skill leaves off, so the pack only knows how many comments there are.
 - **Where it runs.** The eyes scripts work on Windows, Mac and Linux: `platform.mjs` picks the label font and the Python command for each, and `engine-ffmpeg.mjs` finds the engine's ffmpeg in the npx cache. Tested on Windows; Mac and Linux are untested so far. The skill's own setup commands (Git Bash, `win-launch.mjs`, `whisper-env.sh`) are Windows-shaped.

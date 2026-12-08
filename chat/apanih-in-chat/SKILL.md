@@ -2,7 +2,7 @@
 name: "apanih-in-chat"
 description: "For claude.ai cloud chats only; in Claude Code use apanih-spill. Run the Apanih video checker in a cloud chat sandbox when the user pastes a video link or says apanih / what's this video. Quick mode or spill mode, plus eyes for the silent parts and, on request, watch the screen or follow a moment. Skip if the Apanih plugin is already installed."
 metadata:
-  version: "0.3.2"
+  version: "0.4.0"
 ---
 
 # Apanih in chat (cloud sandbox)

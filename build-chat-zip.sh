@@ -17,4 +17,9 @@ LIST="$(/c/Windows/System32/tar.exe -t -f "$(cygpath -w "$OUT")")"
 echo "$LIST"
 [[ "$LIST" == *'\'* ]] && { echo "FAIL: backslash in zip entries"; exit 1; }
 for f in SKILL.md "${SCRIPTS[@]/#/scripts/}"; do grep -qx "apanih-in-chat/$f" <<<"$LIST" || { echo "FAIL: $f missing from zip"; exit 1; }; done
-echo "zip ok: $OUT"
+# The zipped SKILL.md is the one meant: the changelog's newest version, with the just-watch section.
+VER="$(grep -m1 -oE '^## [0-9]+\.[0-9]+\.[0-9]+' "$HERE/CHANGELOG.md" | cut -c4-)"
+ZSKILL="$(cd "$WORK" && rm -rf chk && mkdir chk && cd chk && /c/Windows/System32/tar.exe -x -f "$(cygpath -w "$OUT")" apanih-in-chat/SKILL.md && cat apanih-in-chat/SKILL.md)"
+grep -q "  version: \"$VER\"" <<<"$ZSKILL" || { echo "FAIL: zipped SKILL.md is not version $VER"; exit 1; }
+grep -q '^## 5W\. Just watch' <<<"$ZSKILL" || { echo "FAIL: zipped SKILL.md has no just-watch section"; exit 1; }
+echo "zip ok: $OUT (version $VER, just watch in)"

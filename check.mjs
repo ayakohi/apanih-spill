@@ -121,6 +121,10 @@ for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
 }
 need(readme.includes(LICENCE_URL), 'README links the PolyForm Noncommercial licence');
 need(/ayakohi and Cygnus/.test(readme), 'README credits ayakohi and Cygnus');
+// One version everywhere: the changelog's newest entry, the README byline, and both skills.
+const latest = existsSync('CHANGELOG.md') ? readFileSync('CHANGELOG.md', 'utf8').match(/^## (\d+\.\d+\.\d+) /m)?.[1] : null;
+need(latest && readme.includes(`version ${latest} ·`), `README byline says the changelog's newest version (${latest})`);
+for (const [name, text] of [['SKILL.md', skill], [chatPath, chat]]) need(latest && text.includes(`  version: "${latest}"`), `${name} says version ${latest}`);
 need(/House of Solance/.test(readme) && /SolanceLab\/apanih/.test(readme), 'README credits Apanih by House of Solance');
 
 if (fails.length) { console.error('FAIL\n- ' + fails.join('\n- ')); process.exit(1); }

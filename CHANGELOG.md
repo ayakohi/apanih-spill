@@ -2,6 +2,17 @@
 
 apanih-spill, by ayakohi and Cygnus. Runs [Apanih](https://github.com/SolanceLab/apanih) by House of Solance, unchanged.
 
+## 0.4.0 — 2026-12-08
+From Aya's claude.ai test with a silent barking kitten (Olive), which broke five things in one second.
+- **Just watch:** for videos with nothing to check (pets, memes, skits), or when asked. What happens beat by beat, what it seems to be, what the watching caught and missed, and the model's own opinion in its own voice. No claim checks, no spill shapes. It picks itself for a claim-free video and says so in one line; spill on request.
+- **Barely heard counts as unheard:** a transcript of fewer than 5 words (one "Oh") no longer hard-stops a wordless clip.
+- **You can vouch:** when only the identity checks failed and the title matched, "yes, that's the video" carries the run on to the eyes, labelled "user-confirmed, id not proven".
+- **Made-up speech:** a run of short lines repeated over sounds (Whisper heard "$10.00" in the barks) is called a likely mishearing, never quoted as said.
+- **Bundled scripts only:** no home-made contact sheets; when a script fails, the skill says so and uses the engine's snapshots.
+- **Sheets on any ffmpeg:** the finder prefers an ffmpeg that can draw text (the engine's Linux one cannot); without one, sheets carry the grid only and `sheets.json` keeps every time and position.
+- **Labels off the picture:** times, A B C and 1 2 3 sit in a margin around each snapshot, so captions stay readable.
+- **Sounds** join the list of what the eyes miss: they see a mouth open, not the bark.
+
 ## 0.3.2 — 2026-12-08
 - **claude.ai checks Hugging Face first,** in the same network check as TikTok/YouTube, before anything downloads. When it's blocked, it says which hosts to allow and offers to carry on without speech-to-text.
 - **Sheets in the cloud:** the ffmpeg finder also looks wherever npm keeps its cache in a sandbox, then on PATH. On Aya's second claude.ai run the sheets couldn't find ffmpeg; the chat skill now also says how to point at it by hand.

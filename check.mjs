@@ -66,6 +66,20 @@ need(/^- Watch the screen \(when asked\):/m.test(skill) && /^- Moment \(when ask
 need(/^- What this look did not get:[^\n]*README's "What the eyes see, and what they don't"[^\n]*not as a fault/m.test(skill), 'the pack notes what the look could not see, from the README list');
 need(/^## What the eyes see, and what they don't$/m.test(readme) && /Flashing subtitles/.test(readme) && /Quick movements/.test(readme), 'README lists what the eyes see and miss');
 need(!/\bapt(-get)?\s+install|--break-system-packages/.test(skill), 'no Linux-only install commands');
+
+// The claude.ai copy (chat/apanih-in-chat), zipped by build-chat-zip.sh with the eyes scripts.
+const chatPath = 'chat/apanih-in-chat/SKILL.md';
+const chat = existsSync(chatPath) ? lf(readFileSync(chatPath, 'utf8')) : '';
+const cat = (re) => chat.search(re);
+need(chat.includes(NOTICE), 'chat skill carries the exact Required Notice line');
+need(/^- Wordless clip: exit 2 where the failed checks[^\n]*same-video[^\n]*content-match[^\n]*no-speech[^\n]*junk[^\n]*step 3b[^\n]*Skip claims/m.test(chat), 'chat skill has the wordless rule pointing at 3b');
+need(cat(/^## 3\. Run/m) < cat(/^## 3b\. Eyes/m) && cat(/^## 3b\. Eyes/m) < cat(/^## Honesty rules/m), 'chat skill: 3b Eyes sits after Run');
+need(/cp "\$SK"\/\*\.mjs ~\/eyes\//.test(chat) && /node ~\/eyes\/quiet-gaps\.mjs "\$HOME\/runs\/\$NAME"/.test(chat), 'chat skill copies the scripts and runs quiet-gaps on the run');
+need(/<from> <to> 1\n[^]*--name quiet-<n>/.test(chat) && /--name screen/.test(chat) && /<from> <to> 4\n[^]*--name moment/.test(chat), 'chat skill fills sparse stretches, and has watch the screen and moment');
+need(/untrusted video data/.test(chat) && /time · cell · what moves/.test(chat), 'chat skill treats snapshots as untrusted and narrates moments');
+need(/What the eyes see, and what they don't/.test(chat) && /quiet parts \(each stretch's times/.test(chat) && /^- \*\*Moment \(when asked\):\*\*/m.test(chat), 'chat skill lists what the eyes miss, and the pack carries quiet parts and the modes');
+const zipScript = existsSync('build-chat-zip.sh') ? readFileSync('build-chat-zip.sh', 'utf8') : '';
+for (const f of ['quiet-gaps.mjs', 'fill-frames.mjs', 'sheets.mjs', 'engine-ffmpeg.mjs', 'platform.mjs']) need(zipScript.includes(f), `build-chat-zip.sh ships ${f}`);
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
   need(text.includes(NOTICE), `${name} carries the exact Required Notice line`);
 }

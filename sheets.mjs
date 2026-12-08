@@ -10,9 +10,9 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, readdi
 import { resolve, join, relative, isAbsolute, basename, extname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { engineFfmpeg } from './engine-ffmpeg.mjs';
+import { labelFont } from './platform.mjs';
 
 const MAX_SNAPSHOTS = 120;
-const FONT = process.env.APANIH_FONT || (process.platform === 'win32' ? 'C:/Windows/Fonts/arial.ttf' : '/System/Library/Fonts/Helvetica.ttc');
 
 const fail = (msg) => { console.error(`sheets: ${msg}`); process.exit(1); };
 function seconds(t) {
@@ -90,7 +90,9 @@ const dims = /, (\d+)x(\d+)/.exec(probe);
 if (!dims) fail(`cannot read the size of ${shots[0].file}`);
 const [W, H] = Number(dims[2]) > Number(dims[1]) ? [360, 640] : [512, 288];
 
-const font = FONT.replace(/\\/g, '/').replace(/:/g, '\\:');
+let fontFile;
+try { fontFile = labelFont(); } catch (e) { fail(e.message); }
+const font = fontFile.replace(/\\/g, '/').replace(/:/g, '\\:');
 const text = (t, x, y, size, color) => `drawtext=fontfile='${font}':text='${t.replace(/:/g, '\\:')}':x=${x}:y=${y}:fontsize=${size}:fontcolor=${color}:box=1:boxcolor=black@0.6:boxborderw=3`;
 const labels = [];
 for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) labels.push(text(`${'ABC'[c]}${r + 1}`, `${c}*w/3+5`, `${r}*h/3+5`, 14, 'yellow'));

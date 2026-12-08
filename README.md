@@ -74,12 +74,17 @@ So you know what a pack can and can't tell you:
 - **Wordless clips.** A clip with no speech and a caption of hashtags can't be proven to be the right video. You get a description only, labelled "id not proven".
 - **Snapshot rates.** 0.5, 1, 2, 4, 5 or 8 a second, so every snapshot time stays exact.
 - **Comments.** TikTok comment text needs an Apify token, which this skill leaves off, so the pack only knows how many comments there are.
-- **Windows only, for now.** The scripts find Windows' fonts and the engine's ffmpeg there.
+- **Where it runs.** The eyes scripts work on Windows, Mac and Linux: `platform.mjs` picks the label font and the Python command for each, and `engine-ffmpeg.mjs` finds the engine's ffmpeg in the npx cache. Tested on Windows; Mac and Linux are untested so far. The skill's own setup commands (Git Bash, `win-launch.mjs`, `whisper-env.sh`) are Windows-shaped.
+
+## On claude.ai
+
+`chat/apanih-in-chat/` is the claude.ai copy: Apanih in a cloud chat sandbox, with spill, the wordless rule, the eyes, and both screen modes. `bash build-chat-zip.sh` packs its SKILL.md with the eyes scripts from this folder into `F:/Downloads/apanih-in-chat.zip` for upload, so both sides run the same code. The sandbox has no speech-to-text, and it can only download from sites its allowlist reaches.
 
 ## Check
 
 - `node check.mjs`: the skill and this README say what they promise.
-- `node --test`: tests for quiet-gaps, fill-frames, sheets, and one end-to-end flow (quiet stretch → fill → sheets).
+- `node --test`: tests for quiet-gaps, fill-frames, sheets, platform, and one end-to-end flow (quiet stretch → fill → sheets).
+- `bash build-chat-zip.sh <out.zip>`: builds the claude.ai zip and checks its entries.
 - `bash tests/whisper-smoke.sh` and `bash tests/engine-whisper.sh` (Git Bash, Windows): the light Whisper transcribes a spoken clip, alone and through Apanih's pinned engine.
 
 ## Credit and licence

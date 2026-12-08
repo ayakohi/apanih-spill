@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rename
 import { resolve, join, relative, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { engineFfmpeg } from './engine-ffmpeg.mjs';
+import { pythonCommand } from './platform.mjs';
 
 const MAX_RATE = 8;
 const FULL_DOWNLOAD_LIMIT = 600; // seconds; longer videos fetch only the range
@@ -76,7 +77,7 @@ if (file) {
     const args = ['-m', 'yt_dlp', '--ignore-config', '--no-playlist', '--quiet', '--no-warnings', '-f', 'bv*/b',
       '--ffmpeg-location', dirname(ffmpeg), '-o', join(tmp, 'source.%(ext)s')];
     if (!whole) { args.push('--download-sections', `*${from}-${to}`, '--force-keyframes-at-cuts'); offset = from; approx = true; }
-    const r = spawnSync('python', [...args, '--', link], { encoding: 'utf8' });
+    const r = spawnSync(pythonCommand(), [...args, '--', link], { encoding: 'utf8' });
     const got = existsSync(tmp) ? readdirSync(tmp).find((n) => n.startsWith('source.')) : null;
     if (r.status !== 0 || !got) { rmSync(tmp, { recursive: true, force: true }); fail(`download failed: ${(r.stderr || '').trim().split('\n').pop()}`); }
     if (whole) { renameSync(join(tmp, got), join(fillDir, got)); video = join(fillDir, got); rmSync(tmp, { recursive: true, force: true }); }

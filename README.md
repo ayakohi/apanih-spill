@@ -62,6 +62,20 @@ Apanih reads words first: frames reach the model only when there are too few wor
   - `fill-frames.mjs` pulls snapshots for a time range at exact source-video times. It downloads once per run with yt-dlp, or only the range for videos over 10 minutes, and uses the ffmpeg that comes with Apanih's engine.
   - `sheets.mjs` lays them out 3×3 per image, each with its time and an A1…C3 grid (columns A–C left to right, rows 1–3 top to bottom), and can zoom one cell at full size.
 
+## What the eyes see, and what they don't
+
+So you know what a pack can and can't tell you:
+
+- **Times.** Snapshot times are exact, to the millisecond. The edges of a quiet stretch are estimates: the engine gives each spoken line's start, and its end is guessed from its length.
+- **Flashing subtitles.** TikTok-style subtitles that flash one word at a time are caught as they pass, not word for word. At one snapshot a second you get the gist; a moment (4 a second) catches more of them. The transcript usually has the words anyway.
+- **Quick movements.** Something that happens between two snapshots (a wiggle, a blink, a fast click) can be missed at one a second. Ask for a moment on that stretch.
+- **"Quiet" means quiet in the transcript.** If the transcript stops early, a stretch marked quiet may still have someone talking; the subtitles on screen will show it, and the pack says so.
+- **Long videos.** Watch the screen covers up to 4 minutes per ask, and a moment up to 30 s. Videos over 10 minutes download only the range asked for, and their snapshot times are marked approximate.
+- **Wordless clips.** A clip with no speech and a caption of hashtags can't be proven to be the right video. You get a description only, labelled "id not proven".
+- **Snapshot rates.** 0.5, 1, 2, 4, 5 or 8 a second, so every snapshot time stays exact.
+- **Comments.** TikTok comment text needs an Apify token, which this skill leaves off, so the pack only knows how many comments there are.
+- **Windows only, for now.** The scripts find Windows' fonts and the engine's ffmpeg there.
+
 ## Check
 
 - `node check.mjs`: the skill and this README say what they promise.

@@ -163,6 +163,7 @@ Save the pack as `pack.md` in the run folder. Show it in your reply after step 6
 - Quick: the fit verdict and the one-line spill offer.
 - Watch the screen (when asked): the range and rate · per sheet cell: time · grid cell · what is on screen · what is said at that time.
 - Moment (when asked): the range · the beat-by-beat lines (time · cell · what moves) · what the moment shows, in one line.
+- What this look did not get: in every pack that used quiet parts or a screen mode, one or two plain lines naming what that look could not see, taken from the README's "What the eyes see, and what they don't" list (eg. "1 snapshot a second: you get the gist of flashing word-by-word subtitles, not every word"). Write it as a note to the user about what they got, not as a fault.
 - Wordless clip pack: what was watched · caveats (the accuracy label exactly, the two failed checks, "may not be the video you meant") · quiet parts · the watch-the-screen or moment lines when the user asked for one. Nothing else.
 
 Length: spill under about two phone screens; quick about one. Cut words, keep sections.

@@ -63,6 +63,8 @@ need(/what is said at that time/.test(modes), 'watch the screen puts the transcr
 need(/\*\*Moment\.\*\*/.test(modes) && /<from> <to> 4\n[^]*--name moment/.test(modes) && /30 s/.test(modes), 'moment fills at 4 a second, sheets as moment, at most 30 s');
 need(/time · cell · what moves/.test(modes) && /--zoom/.test(modes), 'moment narrates beat by beat with grid cells and zooms small details');
 need(/^- Watch the screen \(when asked\):/m.test(skill) && /^- Moment \(when asked\):/m.test(skill), 'the pack has lines for both modes');
+need(/^- What this look did not get:[^\n]*README's "What the eyes see, and what they don't"[^\n]*not as a fault/m.test(skill), 'the pack notes what the look could not see, from the README list');
+need(/^## What the eyes see, and what they don't$/m.test(readme) && /Flashing subtitles/.test(readme) && /Quick movements/.test(readme), 'README lists what the eyes see and miss');
 need(!/\bapt(-get)?\s+install|--break-system-packages/.test(skill), 'no Linux-only install commands');
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
   need(text.includes(NOTICE), `${name} carries the exact Required Notice line`);

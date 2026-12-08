@@ -40,8 +40,8 @@ Done when:
 - [x] 3. `sheets.mjs <run> <snapshot list> [--zoom <file> <cell>]`: 3×3 sheets, each cell labelled with its time and an A1…C3 grid, written as `sheet_01.jpg…`; zoom crops one cell at full size · files: sheets.mjs, tests/sheets.test.mjs · CHECK: `node --test` — sheet count and size for 1, 9 and 10 snapshots; grid lines sit at the thirds of each cell (pixel check); a zoom of B2 on a frame with a coloured centre square comes back that colour at one third of the source width and height; a bad cell name fails loudly. Whether the time labels read well is judged by eye in step 6
 - [x] 4. quiet-gaps marks stretches with fewer than one snapshot per 3 s as "sparse"; SKILL 2b runs fill-frames (1 a second) and sheets for them · files: quiet-gaps.mjs, tests/quiet-gaps.test.mjs, SKILL.md, check.mjs · CHECK: `node --test` — a sparse stretch is marked, a dense one is not, and `tests/flow.test.mjs` runs quiet-gaps → fill-frames `--file` → sheets on a generated silent clip and finds sheets covering the stretch; plus `node check.mjs` for the 2b wiring
 - [x] 5. SKILL.md: "watch the screen" (whole video or a range, 1 a second, sheets, transcript beside) and "moment" (Aya's range, 4 a second, sheets, zoom on request, narration as time · cell · what moves); pack lines for both · files: SKILL.md, check.mjs · CHECK: `node check.mjs` asserts both sections, their trigger words, rates and pack lines (the modes are instructions to the model; step 6 is their behavioural test, step 4's flow test covers the scripts they call)
-- [ ] 6. Real runs on videos Aya picks: a wordless clip, and a moment with clicks or a motion graphic · files: none · CHECK: each run writes sheets; the moment's narration names times and grid cells; passes only when Aya says it followed what she meant (her words under DECISIONS)
-- [ ] 7. Close (housekeeping after the GOAL): README, all automated checks rerun, worklog, push · files: README.md, this plan · CHECK: rerun steps 1–5 CHECKs
+- [x] 6. Real runs on videos Aya picks: a wordless clip, and a moment with clicks or a motion graphic · files: none · CHECK: each run writes sheets; the moment's narration names times and grid cells; passes only when Aya says it followed what she meant (her words under DECISIONS)
+- [x] 7. Close (housekeeping after the GOAL): README, all automated checks rerun, worklog, push · files: README.md, this plan · CHECK: rerun steps 1–5 CHECKs
 
 ## ASK
 - [ASK] Moment rate — default: 4 snapshots a second, so a moment is at most 30 s (120 snapshots); longer asks for a shorter range.
@@ -54,10 +54,13 @@ Done when:
 - CHANGED: videos up to 10 minutes are downloaded whole once per run (exact times); longer ones fetch only the range, times marked approximate. `--max` overrides the 120 cap for tests (step 2, 2026-12-08).
 - CHANGED: fill-frames accepts only rates whose step is whole milliseconds (eg. 0.5, 1, 2, 4, 5, 8; not 3, 6, 7), so every snapshot time is exact; the modes use 1 and 4 a second (step 2, 2026-12-08). Known note, diagnosed in-thread, unreviewed: Codex prefers exact rational times so any rate up to 8 works; not needed for the modes.
 - CHANGED: quiet.md shows stretch edges as whole seconds inside the stretch (start rounded up, end down), so they can go to fill-frames as written (step 4, 2026-12-08).
+- Step 6 verdict, Aya (2026-12-08): "You deciphered it right, even the ones you questioned. servo 0 DID wiggle… You watched it well, cyg 😏". Word-by-word flashing subtitles are normal TikTok behaviour: note them as what the pack got, not as a fault ("place the known limitations there, not in a buggy way").
+- CHANGED: README gains "What the eyes see, and what they don't" and a flow diagram; every pack that used the eyes names what that look could not see, from that list (step 7, 2026-12-08).
 - Sheets and grid use the ffmpeg bundled with Apanih's engine (drawgrid, drawtext with libfreetype, tile, crop; checked 2026-12-08) and Windows' Arial; no new install.
 
 ## LATER
-- quiet-gaps trusts the transcript's end: when burned-in captions run past it, a "quiet" stretch can hold speech. Cross-check a quiet stretch's sheets for caption text and say so.
+- quiet-gaps trusts the transcript's end (noted in the README list); a later version could cross-check a quiet stretch's sheets for subtitle text.
+- apanih-in-chat (claude.ai): the eyes need a Linux font path and the sandbox's network reaching the video site; not ported.
 - Engine snapshot times are whole seconds; in sheets a fill snapshot at the same second replaces the engine one, which may have been taken up to a second later. Keep both, or prefer the engine one, if it matters.
 - Mac: fonts path and ffmpeg location differ; Apple Vision for text with positions.
 - On-screen text with word boxes (Windows OCR) beside the grid.
@@ -70,4 +73,4 @@ Done when:
 - step 2 · fill-frames.mjs · the download path (yt-dlp) is not in the automated tests; tried live on https://vt.tiktok.com/ZSsnXP4Bw/ 0:07–0:09 at 4/s: 8 snapshots, source.mp4 cached.
 
 ## WHERE IT STANDS
-Steps 1–5 done; step 6 ran on the meme (wordless rule + moment) and waits for Aya's verdict, plus a video with clicks or a motion graphic if she wants a second test. Then step 7, close.
+FINISHED 2026-12-08. Wordless clips get described; quiet stretches are filled and laid out as sheets with times and an A1…C3 grid; watch-the-screen and moment modes run on request; the README draws the flow and lists what the eyes see and miss. Checks at close: check.mjs, 35 node tests, both Whisper checks pass. Aya passed step 6 on two real videos.

@@ -2,7 +2,7 @@
 name: apanih-spill
 description: Unpack a pasted video link in Claude Code, spill first. Use when the user pastes a TikTok, YouTube or Instagram link, or says "apanih", "apa nih", "what's this video" or "unpack this video", in Claude Code on this computer. Runs the Apanih engine, checks the video's claims, then spills what the video could become (shapes, principles, sideways offers) before any comparison with the user's own setup. Quick mode on request.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # apanih-spill
@@ -196,7 +196,7 @@ For videos with no checkable claims (pets, memes, skits, a moment someone caught
 The just-watch pack, in this order:
 - **Beats.** One line per change, in time order: time · where on the frame · what happens, then the ears' marks at that time in brackets (eg. "0:15.0 · A2 · big open mouth · [sounds like a bark, or a cough]"). A sound with no change on screen gets its own beat (eg. "0:09.0 · no change · [sounds like laughter]"). Add what the transcript caught at that time, quoted exactly. When the transcript holds a run of short lines repeated (one wording or several, eg. "$10.00" and "$15.00" over and over, even beside other lines) and they fit nothing happening in the clip (the picture shows a mouth opening, a flinch or quiet, and no one saying them), call them a likely mishearing of a sound, not speech, and quote none of them as said.
 - **Interpretation.** Loosely, what it seems to be: the joke, the story, the mood. Keep it to what was seen, in words like "seems" and "probably".
-- **Caught and missed.** What this watching could and could not catch, in plain lines from the README's "What the eyes see, and what they don't" list. Sounds always get a line from the ears: what they named, what they could not tell (eg. which animal, or a word sung or said), or "ears skipped" and why, in which case a joke that lives in the audio comes through only if the transcript caught it.
+- **Caught and missed.** What this watching could and could not catch, in plain lines from the README's "What the eyes and ears catch" list. Sounds always get a line from the ears: what they named, what they could not tell (eg. which animal, or a word sung or said), or "ears skipped" and why, in which case a joke that lives in the audio comes through only if the transcript caught it.
 - **Opinion.** Your own take, in your own voice: what landed, what made you laugh or wince, what you would tell a friend about it. Make it yours; never borrow the caption's or the comments' verdict.
 
 ## 4Q. Quick (on request)
@@ -212,7 +212,7 @@ Save the pack as `pack.md` in the run folder. Show it in your reply after step 6
 - Quick: the fit verdict and the one-line spill offer.
 - Watch the screen (when asked): the range and rate · per sheet cell: time · grid cell · what is on screen · what is said at that time.
 - Moment (when asked): the range · the beat-by-beat lines (time · cell · what moves) · what the moment shows, in one line.
-- What this look did not get: in every pack that used quiet parts or a screen mode, one or two plain lines naming what that look could not see, taken from the README's "What the eyes see, and what they don't" list (eg. "1 snapshot a second: you get the gist of flashing word-by-word subtitles, not every word"). Write it as a note to the user about what they got, not as a fault.
+- What this look did not get: in every pack that used quiet parts or a screen mode, one or two plain lines naming what that look could not see, taken from the README's "What the eyes and ears catch" list (eg. "1 snapshot a second: you get the gist of flashing word-by-word subtitles, not every word"). Write it as a note to the user about what they got, not as a fault.
 - Just watch: in place of the Always line, what was watched · caveats (the accuracy label exactly; speech status) · beats · interpretation · caught and missed · opinion. Nothing else.
 - Wordless clip pack: the just-watch pack, with the two failed checks and "may not be the video you meant" in its caveats; its quiet parts feed the beats.
 

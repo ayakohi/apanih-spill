@@ -2,7 +2,7 @@
 name: "apanih-in-chat"
 description: "For claude.ai cloud chats only; in Claude Code use apanih-spill. Run the Apanih video checker in a cloud chat sandbox when the user pastes a video link or says apanih / what's this video. Quick mode or spill mode, plus eyes for the silent parts and, on request, watch the screen or follow a moment. Skip if the Apanih plugin is already installed."
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Apanih in chat (cloud sandbox)
@@ -173,12 +173,14 @@ node ~/eyes/sheets.mjs "$HOME/runs/$NAME" <from> <to> --name moment
 
 Open the `moment` sheets in order and narrate one line per change: time · cell · what moves. Skip cells where nothing changes ("no change until 0:14.000"). Zoom when a cursor or small text is too small to read.
 
-**What the eyes see, and what they don't.** Tell the user, as a note about what they got (not a fault), whichever of these applied:
+**What the eyes and ears catch.** Tell the user, as a note about what they got (not a fault), whichever of these applied:
 - Snapshot times are exact; the edges of a quiet stretch are estimates (a spoken line's end is guessed from its length).
 - Flashing one-word-at-a-time subtitles are caught as they pass: at 1 a second you get the gist, a moment catches more.
 - A quick movement between two snapshots can be missed; a moment on that stretch catches it.
 - "Quiet" means quiet in the transcript. When Whisper could not be set up here, the transcript is often empty, so a whole video can count as quiet while someone talks.
-- Sounds: the eyes see a mouth open, not the bark; the ears (step 3c) hear it. When the ears skipped, a joke that lives in the audio comes through only if the transcript caught it.
+- Sounds: the eyes see a mouth open, not the bark; the ears (step 3c) hear it, as a guess ("sounds like"). They name the nearest sound they know, so a raspy bark can read "a cough"; the eyes settle what it was. When the ears skipped, a joke that lives in the audio comes through only if the transcript caught it.
+- A voice under loud music: the ears lose it, so the transcript decides who is talking, and the ears say what plays under the words.
+- Sung or said: a mark that names singing flags lyrics; narration over a song with lyrics is untested.
 - Watch the screen covers up to 4 minutes per ask, a moment up to 30 s. Videos over 10 minutes download only the range asked for, with approximate times.
 
 ## 3c. Ears
@@ -267,7 +269,7 @@ For videos with no checkable claims (pets, memes, skits, a moment someone caught
 The just-watch pack, in this order:
 - **Beats.** One line per change, in time order: time · where on the frame · what happens, then the ears' marks at that time in brackets (eg. "0:15.0 · A2 · big open mouth · [sounds like a bark, or a cough]"). A sound with no change on screen gets its own beat (eg. "0:09.0 · no change · [sounds like laughter]"). Add what the transcript caught at that time, quoted exactly. When the transcript holds a run of short lines repeated (one wording or several, eg. "$10.00" and "$15.00" over and over, even beside other lines) and they fit nothing happening in the clip (the picture shows a mouth opening, a flinch or quiet, and no one saying them), call them a likely mishearing of a sound, not speech, and quote none of them as said.
 - **Interpretation.** Loosely, what it seems to be: the joke, the story, the mood. Keep it to what was seen, in words like "seems" and "probably".
-- **Caught and missed.** What this watching could and could not catch, in plain lines from step 3b's "What the eyes see, and what they don't" list. Sounds always get a line from the ears: what they named, what they could not tell (eg. which animal, or a word sung or said), or "ears skipped" and why, in which case a joke that lives in the audio comes through only if the transcript caught it.
+- **Caught and missed.** What this watching could and could not catch, in plain lines from step 3b's "What the eyes and ears catch" list. Sounds always get a line from the ears: what they named, what they could not tell (eg. which animal, or a word sung or said), or "ears skipped" and why, in which case a joke that lives in the audio comes through only if the transcript caught it.
 - **Opinion.** Your own take, in your own voice: what landed, what made you laugh or wince, what you would tell a friend about it. Make it yours; never borrow the caption's or the comments' verdict.
 
 ## 6. The pack

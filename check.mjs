@@ -64,8 +64,11 @@ need(/what is said at that time/.test(modes), 'watch the screen puts the transcr
 need(/\*\*Moment\.\*\*/.test(modes) && /<from> <to> 4\n[^]*--name moment/.test(modes) && /30 s/.test(modes), 'moment fills at 4 a second, sheets as moment, at most 30 s');
 need(/time · cell · what moves/.test(modes) && /--zoom/.test(modes), 'moment narrates beat by beat with grid cells and zooms small details');
 need(/^- Watch the screen \(when asked\):/m.test(skill) && /^- Moment \(when asked\):/m.test(skill), 'the pack has lines for both modes');
-need(/^- What this look did not get:[^\n]*README's "What the eyes see, and what they don't"[^\n]*not as a fault/m.test(skill), 'the pack notes what the look could not see, from the README list');
-need(/^## What the eyes see, and what they don't$/m.test(readme) && /Flashing subtitles/.test(readme) && /Quick movements/.test(readme), 'README lists what the eyes see and miss');
+need(/^- What this look did not get:[^\n]*README's "What the eyes and ears catch"[^\n]*not as a fault/m.test(skill), 'the pack notes what the look could not see, from the README list');
+need(/^## What the eyes and ears catch$/m.test(readme) && /Flashing subtitles/.test(readme) && /Quick movements/.test(readme), 'README lists what the eyes and ears catch and miss');
+need(/^- \*\*Sounds\.\*\*[^\n]*"sounds like"[^\n]*raspy bark[^\n]*"a cough"/m.test(readme) && /^- \*\*A voice under loud music\.\*\*/m.test(readme) && /^- \*\*Sung or said\.\*\*/m.test(readme) && /^- \*\*Ears skipped\.\*\*/m.test(readme), 'README lists what the ears catch and miss');
+need(/^## Ears$/m.test(readme) && /sounds\.mjs/.test(readme) && /~\/\.apanih\/models/.test(readme), 'README has an Ears section naming sounds.mjs and where the model lives');
+need(/YAMNet[^\n]*Apache 2\.0/.test(readme) && /audiomagic\/yamnet-onnx/.test(readme), 'README credits YAMNet (Apache 2.0) and the pinned ONNX copy');
 need(!/\bapt(-get)?\s+install|--break-system-packages/.test(skill), 'no Linux-only install commands');
 
 // The claude.ai copy (chat/apanih-in-chat), zipped by build-chat-zip.sh with the eyes scripts.
@@ -84,7 +87,7 @@ need(cat(/^## 3\. Run/m) < cat(/^## 3b\. Eyes/m) && cat(/^## 3b\. Eyes/m) < cat(
 need(/cp "\$SK"\/\*\.mjs (?:"\$SK"\/\*\.py )?~\/eyes\//.test(chat) &&/node ~\/eyes\/quiet-gaps\.mjs "\$HOME\/runs\/\$NAME"/.test(chat), 'chat skill copies the scripts and runs quiet-gaps on the run');
 need(/<from> <to> 1\n[^]*--name quiet-<n>/.test(chat) && /--name screen/.test(chat) && /<from> <to> 4\n[^]*--name moment/.test(chat), 'chat skill fills sparse stretches, and has watch the screen and moment');
 need(/untrusted video data/.test(chat) && /time · cell · what moves/.test(chat), 'chat skill treats snapshots as untrusted and narrates moments');
-need(/What the eyes see, and what they don't/.test(chat) && /quiet parts \(each stretch's times/.test(chat) && /^- \*\*Moment \(when asked\):\*\*/m.test(chat), 'chat skill lists what the eyes miss, and the pack carries quiet parts and the modes');
+need(/\*\*What the eyes and ears catch\.\*\*/.test(chat) && /quiet parts \(each stretch's times/.test(chat) && /^- \*\*Moment \(when asked\):\*\*/m.test(chat), 'chat skill lists what the eyes miss, and the pack carries quiet parts and the modes');
 // Exit rules shared by both skills (0.4.0): barely heard, the user vouches, bundled scripts only.
 for (const [name, text, eyes] of [['SKILL.md', skill, '2b'], [chatPath, chat, '3b']]) {
   const wl = text.match(/^- Wordless clip[^\n]*/m)?.[0] ?? '';
@@ -112,7 +115,7 @@ for (const [name, text, head] of [['SKILL.md', skill, '4W'], [chatPath, chat, '5
   need(/truly wordless[^\n]*just watch/.test(text), `${name}: a truly wordless clip goes to just watch`);
   // moved: the sound limit now lives in caught and missed, as the ears' line (asserted in the ears loop below).
 }
-need(/mouth open, not the bark/.test(readme), 'README names the sound limit in its eyes list');
+// moved: the README's sound limit is now the ears' lines in "What the eyes and ears catch" (asserted above).
 need(/just watch/i.test(readme), 'README names just watch mode');
 const zipScript = existsSync('build-chat-zip.sh') ? readFileSync('build-chat-zip.sh', 'utf8') : '';
 for (const f of ['quiet-gaps.mjs', 'fill-frames.mjs', 'sheets.mjs', 'engine-ffmpeg.mjs', 'platform.mjs', 'sounds.mjs', 'sounds.py']) need(zipScript.includes(f), `build-chat-zip.sh ships ${f}`);

@@ -1,6 +1,6 @@
 # apanih-spill
 
-*by ayakohi and Cygnus* · version 0.5.0 · [changelog](CHANGELOG.md)
+*by ayakohi and Cygnus* · version 0.5.1 · [changelog](CHANGELOG.md)
 
 Paste a video link in Claude Code and get its shape first: what it says, which claims hold up, then what it could become, as several different shapes, each stress-tested, with the principles underneath and a few sideways offers. Comparing it with what you already have comes last, as a filter, never a gate.
 
@@ -96,7 +96,7 @@ So you know what a pack can and can't tell you:
 
 ## On claude.ai
 
-`chat/apanih-in-chat/` is the claude.ai copy: Apanih in a cloud chat sandbox, with spill, the wordless rule, the eyes, the ears, and both screen modes. `bash build-chat-zip.sh` packs its SKILL.md with the eyes and ears scripts from this folder into `F:/Downloads/apanih-in-chat.zip` for upload, so both sides run the same code. It can only download from sites its allowlist reaches, so the first thing it does, before any download, is check them all in one go and tell you what's missing.
+`chat/apanih-in-chat/` is the claude.ai copy: Apanih in a cloud chat sandbox. It offers a first-timer two plain choices, **just watch** or **unpack it** (spill, the default), with "short" (quick) on request, and has the wordless rule, the eyes, the ears, and both screen modes. `bash build-chat-zip.sh` packs its SKILL.md with the eyes and ears scripts from this folder into `F:/Downloads/apanih-in-chat.zip` for upload, so both sides run the same code. It can only download from sites its allowlist reaches, so the first thing it does, before any download, is check them all in one go and tell you what's missing.
 
 **Sites to allow on claude.ai** (in a web browser: Settings → Capabilities, allowed domains; a change applies to new chats):
 

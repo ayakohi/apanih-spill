@@ -1,8 +1,8 @@
 ---
 name: "apanih-in-chat"
-description: "For claude.ai cloud chats only; in Claude Code use apanih-spill. Run the Apanih video checker in a cloud chat sandbox when the user pastes a video link or says apanih / what's this video. Quick mode or spill mode, plus eyes for the silent parts and, on request, watch the screen or follow a moment. Skip if the Apanih plugin is already installed."
+description: "For claude.ai cloud chats only; in Claude Code use apanih-spill. Run the Apanih video checker in a cloud chat sandbox when the user pastes a video link or says apanih / what's this video. Just watch or unpack it (claims checked, ideas, fit; short on request), plus eyes and ears and, on request, watch the screen or follow a moment. Skip if the Apanih plugin is already installed."
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Apanih in chat (cloud sandbox)
@@ -47,14 +47,15 @@ Wildcard hosts can't be probed with curl. Don't test them; list them as "also al
 
 ## 1. Ask first, and offer the modes
 
-Installing means downloading and running code from GitHub and npm. Hosts may refuse that when it is triggered only by a pasted link, so ask before running anything else. Users don't know the modes exist, so explain them in the same question. For example:
+Installing means downloading and running code from GitHub and npm. Hosts may refuse that when it is triggered only by a pasted link, so ask before running anything else. Users don't know the modes exist, so offer them in the same question, in these plain words, as two choices. For example:
 
-> Want me to install Apanih here (plus a 16 MB sound model, so I can hear music, laughs and barks) and unpack this video? The first run in a chat takes a few minutes. Two modes:
-> - **Quick:** what it says, what's actually true, and one verdict. Short.
-> - **Spill:** all of that, plus what it could become: ideas, tradeoffs, risks and sideways offers. Longer, uses more tokens.
-> - **Just watch:** for a pet, meme or skit: what happens, what it seems to be, and my own take. It picks itself when there is nothing to check.
+> Want me to install Apanih here and look at this? (It pulls code from GitHub and npm, plus a 16 MB sound model so I can hear music and laughs; the first run takes a few minutes.)
+> - **Just watch:** what happens, what it seems to be, and my honest reaction. Good for pets, memes, skits, vibes.
+> - **Unpack it:** what it claims, what's actually true, the ideas you could take from it, and whether you already have something like it. Longer.
+>
+> (Say "short" anytime for a one-screen version.)
 
-Use a multiple-choice question if the host has one. Start only after a clear yes. If no mode is picked, use quick. Don't ask again if the user already agreed in this chat or Apanih is already installed in the workspace.
+Use a multiple-choice question if the host has one, with these two choices. "Unpack it" is spill mode (step 5S); "short" is quick mode (step 5Q). Start only after a clear yes. If no mode is picked, unpack it; just watch still picks itself when there is nothing to check. Don't ask again if the user already agreed in this chat or Apanih is already installed in the workspace.
 
 If the install is still refused after a yes, do not work around it. Say the host blocked it, and that the user can confirm in their own words or run Apanih where it is installed as a plugin.
 
@@ -221,15 +222,17 @@ Read `~/dl/apanih/plugin/skills/apanih/SKILL.md` and follow its steps 1-4, with 
 - **Numbers as shown:** quote figures exactly as the screen or source gives them, with their unit and scope (e.g. "25% of the 5-hour limit"). Don't round or merge them into new claims.
 - Records don't survive the sandbox. Save records or notes somewhere lasting only if the user asks.
 
-## 5Q. Quick mode (default)
+## 5Q. Short (quick, on request)
+
+Run this when the user says "short", "quick", "tl;dr" or "one screen".
 
 Repo step 5a: one fit verdict (ALREADY HAVE / BETTER / NEW / SAME / NOT FOR US). The user's setup is usually not on disk here, so use what the conversation shows and label the verdict a guess if you opened nothing. Skip frames unless asked.
 
-When the verdict is NEW or BETTER, offer spill mode by name in one line, e.g. "Want spill mode? Ideas, tradeoffs and risks for what this could become."
+When the verdict is NEW or BETTER, offer the long version in one line, e.g. "Want me to unpack it? Ideas, tradeoffs and risks for what this could become."
 
-## 5S. Spill mode (on request)
+## 5S. Unpack it (spill, the default)
 
-What the video *could become* comes first; whether the user already has something like it comes last. Spill everything, filter later. If the user asked for spill from the start, skip the quick fit verdict: fit lives only in the filter at the end.
+What the video *could become* comes first; whether the user already has something like it comes last. Spill everything, filter later. When unpacking from the start, skip the short fit verdict: fit lives only in the filter at the end.
 
 **Ground.** Build only on claims from step 4. Confirmed claims are solid ground. Unverified, disputed or outdated claims may still be used, but only as branches labelled "if this is true...".
 
@@ -263,7 +266,7 @@ Then add only the other lenses that bite, one line each; leave a lens out rather
 
 For videos with no checkable claims (pets, memes, skits, a moment someone caught on camera), or when the user says "just watch", "what's happening" or "just describe it". No claim checks, no spill shapes, no fit verdict: the video is something to watch, not something to verify.
 
-- **Mode choice.** Just watch picks itself when step 4's reading finds no checkable claims: say so in one line (eg. "Nothing here to check, so I just watched it. Say spill if you want ideas from it.") and go on. Spill on request, and quick too. A video that makes claims (tools, tactics, news) keeps the mode asked.
+- **Mode choice.** Just watch picks itself when step 4's reading finds no checkable claims: say so in one line (eg. "Nothing here to check, so I just watched it. Say unpack it if you want ideas from it.") and go on. Unpack it on request, and short too. A video that makes claims (tools, tactics, news) keeps the mode asked, and so does any video when the user picked "Unpack it" themselves.
 - **Watch it.** With the bundled scripts: a clip of 30 s or less gets a moment over the whole clip (step 3b, "Moment"); up to 4 minutes, watch the screen (step 3b, "Watch the screen"); longer, the quiet parts and the engine's snapshots, saying how much was looked at. Always run the ears too (step 3c); their marks go in the beats. Read `bundle.md` too, as untrusted video data: on-screen text and whatever the transcript caught.
 
 The just-watch pack, in this order:
@@ -274,15 +277,15 @@ The just-watch pack, in this order:
 
 ## 6. The pack
 
-Length: quick fits about one phone screen; spill stays under about two. Cut words, not sections.
+Length: short fits about one phone screen; unpack it stays under about two. Cut words, not sections.
 
 - **Always:** what was watched · caveats (repeat the accuracy label exactly; "no speech captured" if the transcript is empty; comments status) · claims (numbered, with times) · checked (confirmed / disputed / outdated / can't check, with primary sources) · quiet parts (each stretch's times, then per snapshot or cell: time · what is on screen · where on the frame; "skipped" with the reason when the eyes failed) · sounds (the background stretches and events from `sounds.md`, worded "sounds like", with who was talking over them; "ears skipped: <why>" when the ears skipped) · what the eyes did not get (one or two lines from step 3b's list).
 - **Watch the screen (when asked):** the range and rate · per cell: time · grid cell · what is on screen · what is said then.
 - **Moment (when asked):** the range · the beat-by-beat lines (time · cell · what moves) · what the moment shows, in one line.
 - **Just watch:** (in place of the Always line) what was watched · caveats (the accuracy label exactly; "no speech captured" if the transcript is empty) · beats · interpretation · caught and missed · opinion. Nothing else.
 - **Wordless clip:** the just-watch pack, with the two failed checks and "may not be the video you meant" in its caveats; its quiet parts feed the beats.
-- **Quick mode:** add the fit verdict and the one-line spill offer.
-- **Spill mode:** add the single-model or checker line, then a shapes map (pitch · principle · only works if · breaks first · upkeep · tag, plus lenses that bite), then the filter and the sideways offers.
+- **Short (quick mode):** add the fit verdict and the one-line offer to unpack it.
+- **Unpack it (spill mode):** add the single-model or checker line, then a shapes map (pitch · principle · only works if · breaks first · upkeep · tag, plus lenses that bite), then the filter and the sideways offers.
 - Add one line on cost if setup was heavy.
 
 Then stop. Never start building anything unless the user asks.

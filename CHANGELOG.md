@@ -2,6 +2,9 @@
 
 apanih-spill, by ayakohi and Cygnus. Runs [Apanih](https://github.com/SolanceLab/apanih) by House of Solance, unchanged.
 
+## 0.5.1 — 2026-12-09
+- **A menu a first-timer can read (claude.ai):** two choices, "Just watch" and "Unpack it" (spill, now the default there), with "short" (quick) on request. Aya, after her first 0.5.0 run: "wtf is #1 and #2 about 😭". Quick was the fit verdict that spill already ends with, so nothing is lost.
+
 ## 0.5.0 — 2026-12-09
 The ears, shaped from three scratch runs: Olive the barking kitten, a wedding clip, and a motivation short.
 - **The ears:** `sounds.mjs` runs Google's YAMNet sound tagger over every video that reaches the eyes and writes `sounds.md`: background stretches ("music, loud, from 0:07") and sound events ("sounds like a bark, or a cough"). Every event reads "sounds like", never "is".

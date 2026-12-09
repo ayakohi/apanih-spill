@@ -87,6 +87,13 @@ need(cat(/^## 3\. Run/m) < cat(/^## 3b\. Eyes/m) && cat(/^## 3b\. Eyes/m) < cat(
 need(/cp "\$SK"\/\*\.mjs (?:"\$SK"\/\*\.py )?~\/eyes\//.test(chat) &&/node ~\/eyes\/quiet-gaps\.mjs "\$HOME\/runs\/\$NAME"/.test(chat), 'chat skill copies the scripts and runs quiet-gaps on the run');
 need(/<from> <to> 1\n[^]*--name quiet-<n>/.test(chat) && /--name screen/.test(chat) && /<from> <to> 4\n[^]*--name moment/.test(chat), 'chat skill fills sparse stretches, and has watch the screen and moment');
 need(/untrusted video data/.test(chat) && /time · cell · what moves/.test(chat), 'chat skill treats snapshots as untrusted and narrates moments');
+// The claude.ai menu (0.5.1): two doors a first-timer can tell apart; quick lives on as "short".
+const menu = chat.slice(Math.max(0, cat(/^## 1\. Ask first/m)), Math.max(0, cat(/^## 2\. Install/m)));
+const doors = [...menu.matchAll(/^> - \*\*([^*:]+):\*\*/gm)].map((m) => m[1]);
+need(doors.join('|') === 'Just watch|Unpack it', `chat menu offers exactly two doors, Just watch then Unpack it (found: ${doors.join(', ')})`);
+need(/^> \(Say "short" anytime for a one-screen version\.\)$/m.test(menu) && /If no mode is picked, unpack it/.test(menu), 'chat menu mentions "short", and unpack it is the default');
+need(/^## 5S\. Unpack it \(spill, the default\)$/m.test(chat) && /^## 5Q\. Short \(quick, on request\)$/m.test(chat), 'chat mode headings: unpack it is the default, short on request');
+need(!/\bTwo modes\b/.test(chat), 'chat menu does not miscount its modes');
 need(/\*\*What the eyes and ears catch\.\*\*/.test(chat) && /quiet parts \(each stretch's times/.test(chat) && /^- \*\*Moment \(when asked\):\*\*/m.test(chat), 'chat skill lists what the eyes miss, and the pack carries quiet parts and the modes');
 // Exit rules shared by both skills (0.4.0): barely heard, the user vouches, bundled scripts only.
 for (const [name, text, eyes] of [['SKILL.md', skill, '2b'], [chatPath, chat, '3b']]) {
@@ -105,7 +112,7 @@ for (const [name, text, head] of [['SKILL.md', skill, '4W'], [chatPath, chat, '5
   const jw = h < 0 ? '' : text.slice(h, h + 1 + text.slice(h + 1).search(/^## /m));
   need(h > 0, `${name}: has a "## ${head}. Just watch" section`);
   need(/no checkable claims/.test(jw) && /pets, memes, skits/.test(jw) && /"just watch"/.test(jw), `${name}: just watch triggers on claim-free videos (pets, memes, skits) or when asked`);
-  need(/picks itself/.test(jw) && /say so in one line/.test(jw) && /spill on request/i.test(jw), `${name}: just watch picks itself, says so in one line, spill on request`);
+  need(/picks itself/.test(jw) && /say so in one line/.test(jw) && /(?:spill|unpack it) on request/i.test(jw), `${name}: just watch picks itself, says so in one line, spill (unpack it) on request`);
   need(/no claim checks, no spill shapes/i.test(jw), `${name}: just watch runs no claim checks and no spill shapes`);
   const parts = ['**Beats.**', '**Interpretation.**', '**Caught and missed.**', '**Opinion.**'].map((w) => jw.indexOf(w));
   need(parts.every((i) => i >= 0) && parts.every((v, i, a) => i === 0 || a[i - 1] < v), `${name}: just watch pack parts in order: beats, interpretation, caught and missed, opinion`);

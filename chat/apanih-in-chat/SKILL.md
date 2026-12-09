@@ -2,7 +2,7 @@
 name: "apanih-in-chat"
 description: "For claude.ai cloud chats only; in Claude Code use apanih-spill. Run the Apanih video checker in a cloud chat sandbox when the user pastes a video link or says apanih / what's this video. Just watch or unpack it (claims checked, ideas, fit; short on request), plus eyes and ears and, on request, watch the screen or follow a moment. Skip if the Apanih plugin is already installed."
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # Apanih in chat (cloud sandbox)
@@ -117,9 +117,9 @@ cd ~ && env -u OPENAI_API_KEY -u APANIH_APIFY_TOKEN -u APIFY_TOKEN WHISPER_BIN="
 When Whisper is installed, the engine uses it for a video with no captions; otherwise `WB` is empty, the engine skips an empty `WHISPER_BIN` (it keeps only non-empty candidates, then tries `whisper`, which isn't installed here), and the run goes on without speech-to-text.
 
 Exit 0 = go on. Exit 1 or 2 = degraded: follow the honesty rules below and stop (repo skill, step 1), with these exceptions:
-- Wordless clip: exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, `same-title` passed, and `transcript_check.verdict` is `no-speech` or `junk`, or `transcript_check.stats.words` is fewer than 5 words (barely heard: eg. a lone "Oh" counts as no speech here) (Apanih's documented wordless-clip limit: no speech and a caption of mostly hashtags). Repeat the accuracy label exactly as written and say it may not be the video the user meant, then run step 3b and 3c first. If the snapshots show nobody talking and no subtitles running, it is truly wordless: use just watch (step 5W), and skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop unless the user vouches (below).
+- Wordless clip: exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, `same-title` passed, the label is `id not proven` (never `different video`), and `transcript_check.verdict` is `no-speech` or `junk`, or `transcript_check.stats.words` is fewer than 5 words (barely heard: eg. a lone "Oh" counts as no speech here) (Apanih's documented wordless-clip limit: no speech and a caption of mostly hashtags). Repeat the accuracy label exactly as written and say it may not be the video the user meant, then run step 3b and 3c first. If the snapshots show nobody talking and no subtitles running, it is truly wordless: use just watch (step 5W), and skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop, except the id-not-proven rule below.
   - Unheard, not wordless: in this sandbox an empty transcript often means the speech was not captured (no Whisper here, or it failed), not that there was none. When the snapshots show someone talking to camera or subtitles running, say "speech not captured", then carry on with steps 4 to 6 in the mode asked, building only on what is on screen, and mark every claim "on-screen only".
-- The user vouches: after an exit 2 where the failed checks are exactly `same-video` and `content-match` and `same-title` passed, but the clip is not wordless, say which checks failed and ask once whether this is the video they meant. When the user says yes (eg. "yes, that's the video"), resume at step 3b and carry on as for an exit-0 run, with "user-confirmed, id not proven" in the caveats beside the accuracy label exactly as written. Every other failure still stops.
+- Id not proven, with words: after an exit 2 where the failed checks are exactly `same-video` and `content-match`, `same-title` passed, the label is `id not proven` (a `different video` label stops), and the clip is not wordless, run step 3b first and compare the snapshots with the title and caption. When they match (eg. the caption says kitten and the snapshots show a kitten), carry on as for an exit-0 run, with "id not proven; the picture matches the caption" in the caveats beside the accuracy label exactly as written. When they do not match, say which checks failed and what the picture shows, and ask once whether this is the video they meant; on a yes (eg. "yes, that's the video"), carry on with "user-confirmed, id not proven" instead. Every other failure still stops.
 - Bundled scripts only: for snapshots, sheets and zooms use this skill's `quiet-gaps.mjs`, `fill-frames.mjs` and `sheets.mjs`; never improvise a contact sheet, tiler or frame grabber of your own. When one of them fails, say which one and why, and use the engine's snapshots instead.
 
 On exit 1, read the command's own output first: exit 1 can happen before the engine starts (bad link, metadata lookup), and then there is no `engine.log`. Read `engine.log` only if it exists.
@@ -186,7 +186,7 @@ Open the `moment` sheets in order and narrate one line per change: time · cell 
 
 ## 3c. Ears
 
-Apanih hears words only; the ears hear the rest: music, laughter, a bark, a crowd. Run them on every run that reaches here (an exit-0 run, a wordless clip, or a run the user vouched for), after the eyes:
+Apanih hears words only; the ears hear the rest: music, laughter, a bark, a crowd. Run them on every run that reaches here (an exit-0 run, a wordless clip, or an id-not-proven run carried on), after the eyes:
 
 ```
 node ~/eyes/sounds.mjs "$HOME/runs/$NAME"

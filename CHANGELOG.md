@@ -2,6 +2,9 @@
 
 apanih-spill, by ayakohi and Cygnus. Runs [Apanih](https://github.com/SolanceLab/apanih) by House of Solance, unchanged.
 
+## 0.5.2 — 2026-12-09
+- **The picture settles an unproven id:** when Apanih cannot prove a video's identity (usual on TikTok) and the transcript does not match the caption, the snapshots are compared with the title and caption. A match carries on without asking ("id not proven; the picture matches the caption"); only a mismatch asks you. A "different video" label always stops, in this rule and the wordless one. Found on Olive's 0.5.1 run: Whisper's made-up "thank you, sis" lines tipped her clip out of the wordless rule and into a question.
+
 ## 0.5.1 — 2026-12-09
 - **A menu a first-timer can read (claude.ai):** two choices, "Just watch" and "Unpack it" (spill, now the default there), with "short" (quick) on request. Aya, after her first 0.5.0 run: "wtf is #1 and #2 about 😭". Quick was the fit verdict that spill already ends with, so nothing is lost.
 

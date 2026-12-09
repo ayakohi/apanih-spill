@@ -95,13 +95,15 @@ need(/^> \(Say "short" anytime for a one-screen version\.\)$/m.test(menu) && /If
 need(/^## 5S\. Unpack it \(spill, the default\)$/m.test(chat) && /^## 5Q\. Short \(quick, on request\)$/m.test(chat), 'chat mode headings: unpack it is the default, short on request');
 need(!/\bTwo modes\b/.test(chat), 'chat menu does not miscount its modes');
 need(/\*\*What the eyes and ears catch\.\*\*/.test(chat) && /quiet parts \(each stretch's times/.test(chat) && /^- \*\*Moment \(when asked\):\*\*/m.test(chat), 'chat skill lists what the eyes miss, and the pack carries quiet parts and the modes');
-// Exit rules shared by both skills (0.4.0): barely heard, the user vouches, bundled scripts only.
+// Exit rules shared by both skills: barely heard (0.4.0), id not proven with words (0.5.2), bundled scripts only.
 for (const [name, text, eyes] of [['SKILL.md', skill, '2b'], [chatPath, chat, '3b']]) {
   const wl = text.match(/^- Wordless clip[^\n]*/m)?.[0] ?? '';
   need(/fewer than 5 words/.test(wl) && /barely heard/.test(wl), `${name}: a transcript of fewer than 5 words counts as barely heard in the wordless rule`);
-  const vouch = text.match(/^- The user vouches:[^\n]*/m)?.[0] ?? '';
-  need(/exactly `same-video` and `content-match`/.test(vouch) && /`same-title` passed/.test(vouch), `${name}: the vouch rule applies only when same-video and content-match failed and same-title passed`);
-  need(/"user-confirmed, id not proven"/.test(vouch) && new RegExp(`resume at step ${eyes}`).test(vouch) && /every other failure still stops/i.test(vouch), `${name}: the vouch rule labels "user-confirmed, id not proven", resumes at step ${eyes}, and other failures still stop`);
+  // 0.5.2: the picture settles an unproven id; the user is asked only when it does not match; "different video" stops.
+  const vouch = text.match(/^- Id not proven, with words:[^\n]*/m)?.[0] ?? '';
+  need(/exactly `same-video` and `content-match`/.test(vouch) && /`same-title` passed/.test(vouch) && /label is `id not proven`/.test(vouch) && /`different video` label stops/.test(vouch), `${name}: the id-not-proven rule needs same-video and content-match failed, same-title passed, and the label id not proven`);
+  need(new RegExp(`run step ${eyes} first`).test(vouch) && /"id not proven; the picture matches the caption"/.test(vouch) && /ask once/.test(vouch) && /"user-confirmed, id not proven"/.test(vouch) && /every other failure still stops/i.test(vouch), `${name}: a matching picture carries on unasked, a mismatch asks once, other failures still stop`);
+  need(/label is `id not proven` \(never `different video`\)/.test(wl), `${name}: the wordless rule skips a "different video" label`);
   const own = text.match(/^- Bundled scripts only:[^\n]*/m)?.[0] ?? '';
   need(/quiet-gaps\.mjs/.test(own) && /fill-frames\.mjs/.test(own) && /sheets\.mjs/.test(own) && /never[^\n]*(?:contact sheet|tiler)/i.test(own) && /engine's snapshots/.test(own), `${name}: bundled scripts only, never a home-made tiler, engine's snapshots on failure`);
   need(text.search(/^- Bundled scripts only:/m) > 0 && text.search(/^- Bundled scripts only:/m) < text.search(new RegExp(`^## ${eyes}\\. `, 'm')), `${name}: the bundled-scripts rule sits with the exit rules, before ${eyes}`);

@@ -1,6 +1,6 @@
 # apanih-spill
 
-*by ayakohi and Cygnus* · version 0.5.1 · [changelog](CHANGELOG.md)
+*by ayakohi and Cygnus* · version 0.5.2 · [changelog](CHANGELOG.md)
 
 Paste a video link in Claude Code and get its shape first: what it says, which claims hold up, then what it could become, as several different shapes, each stress-tested, with the principles underneath and a few sideways offers. Comparing it with what you already have comes last, as a filter, never a gate.
 
@@ -58,7 +58,7 @@ Apanih reads words first: frames reach the model only when there are too few wor
 
 - **Speech without captions.** `whisper-env.sh` hands Apanih's engine the light Whisper (`base` model, on the CPU), so a video with speech but no captions still gets a transcript. Without it installed, runs still work and the pack says the speech was not transcribed.
 - **Quiet parts (automatic).** After each run, `quiet-gaps.mjs` lists every stretch of 4 s or more without speech, with the snapshots the engine saved inside it. A stretch with fewer than one snapshot per 3 s is "sparse" and gets filled at one a second. The pack describes each stretch: time, what is on screen, and where on the frame.
-- **Wordless clips.** A clip with no speech and a caption of mostly hashtags fails Apanih's identity check by design (exit 2). When those are the only failures, the skill still looks at its quiet parts, labelled "id not proven", and just watches; no claims, no spill. A transcript of fewer than 5 words (one "Oh") counts as barely heard, so it goes the same way. When only the identity checks failed on a clip with real speech, you can vouch for it ("yes, that's the video") and the run carries on, labelled "user-confirmed, id not proven".
+- **Wordless clips.** A clip with no speech and a caption of mostly hashtags fails Apanih's identity check by design (exit 2). When those are the only failures, the skill still looks at its quiet parts, labelled "id not proven", and just watches; no claims, no spill. A transcript of fewer than 5 words (one "Oh") counts as barely heard, so it goes the same way. When only the identity checks failed on a clip with real speech, the snapshots settle it: if they match the title and caption, the run carries on, labelled "id not proven; the picture matches the caption"; if not, you are asked once whether it is the video you meant. A video Apanih proved to be a different one always stops.
 - **Watch the screen (ask for it).** "Watch the screen": the whole video, or a range, at one snapshot a second, with what is said at each moment beside it.
 - **Moment (ask for it).** "Follow the clicks at 0:12–0:18": up to 30 s at four snapshots a second, narrated beat by beat as time · grid cell · what moves.
 - **The tools underneath:**

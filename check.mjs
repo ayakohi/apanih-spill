@@ -81,7 +81,7 @@ need(/\*\*Only `huggingface\.co` refused:\*\*[^\n]*`\*\.hf\.co`[^\n]*new chat[^\
 need(/APANIH_FFMPEG=<that path>/.test(chat), 'chat skill says how to point the scripts at the engine ffmpeg by hand');
 need(/\*\*Sites to allow on claude\.ai\*\*/.test(readme) && /huggingface\.co`, `\*\.hf\.co`, `\*\.huggingface\.co`/.test(readme), 'README lists the sites to allow on claude.ai, Hugging Face included');
 need(cat(/^## 3\. Run/m) < cat(/^## 3b\. Eyes/m) && cat(/^## 3b\. Eyes/m) < cat(/^## Honesty rules/m), 'chat skill: 3b Eyes sits after Run');
-need(/cp "\$SK"\/\*\.mjs ~\/eyes\//.test(chat) && /node ~\/eyes\/quiet-gaps\.mjs "\$HOME\/runs\/\$NAME"/.test(chat), 'chat skill copies the scripts and runs quiet-gaps on the run');
+need(/cp "\$SK"\/\*\.mjs (?:"\$SK"\/\*\.py )?~\/eyes\//.test(chat) &&/node ~\/eyes\/quiet-gaps\.mjs "\$HOME\/runs\/\$NAME"/.test(chat), 'chat skill copies the scripts and runs quiet-gaps on the run');
 need(/<from> <to> 1\n[^]*--name quiet-<n>/.test(chat) && /--name screen/.test(chat) && /<from> <to> 4\n[^]*--name moment/.test(chat), 'chat skill fills sparse stretches, and has watch the screen and moment');
 need(/untrusted video data/.test(chat) && /time · cell · what moves/.test(chat), 'chat skill treats snapshots as untrusted and narrates moments');
 need(/What the eyes see, and what they don't/.test(chat) && /quiet parts \(each stretch's times/.test(chat) && /^- \*\*Moment \(when asked\):\*\*/m.test(chat), 'chat skill lists what the eyes miss, and the pack carries quiet parts and the modes');
@@ -110,12 +110,37 @@ for (const [name, text, head] of [['SKILL.md', skill, '4W'], [chatPath, chat, '5
   need(/likely mishearing of a sound, not speech/.test(jw) && /one wording or several/.test(jw) && /fit nothing happening in the clip/.test(jw) && /quote none of them as said/.test(jw), `${name}: a run of repeated short lines (one wording or several) that fit nothing in the clip is a likely mishearing, quoted as none said`);
   need(/^- (?:\*\*)?Just watch:(?:\*\*)?[^\n]*beats[^\n]*interpretation[^\n]*caught and missed[^\n]*opinion/m.test(text), `${name}: the pack section has a just-watch line in order`);
   need(/truly wordless[^\n]*just watch/.test(text), `${name}: a truly wordless clip goes to just watch`);
-  need(/mouth open, not the bark/.test(text), `${name}: names the sound limit (a mouth open, not the bark)`);
+  // moved: the sound limit now lives in caught and missed, as the ears' line (asserted in the ears loop below).
 }
 need(/mouth open, not the bark/.test(readme), 'README names the sound limit in its eyes list');
 need(/just watch/i.test(readme), 'README names just watch mode');
 const zipScript = existsSync('build-chat-zip.sh') ? readFileSync('build-chat-zip.sh', 'utf8') : '';
-for (const f of ['quiet-gaps.mjs', 'fill-frames.mjs', 'sheets.mjs', 'engine-ffmpeg.mjs', 'platform.mjs']) need(zipScript.includes(f), `build-chat-zip.sh ships ${f}`);
+for (const f of ['quiet-gaps.mjs', 'fill-frames.mjs', 'sheets.mjs', 'engine-ffmpeg.mjs', 'platform.mjs', 'sounds.mjs', 'sounds.py']) need(zipScript.includes(f), `build-chat-zip.sh ships ${f}`);
+// The ears (0.5.0): pinned model, the ears step after the eyes, the blend rules, marks in beats, soft failure.
+// The sums the skills name must be the ones sounds.mjs refuses to run without.
+const soundsCode = existsSync('sounds.mjs') ? readFileSync('sounds.mjs', 'utf8') : '';
+const MODEL_SHA = soundsCode.match(/MODEL_SHA256 = '([0-9a-f]{64})'/)?.[1];
+const CLASSES_SHA = soundsCode.match(/CLASSES_SHA256 = '([0-9a-f]{64})'/)?.[1];
+for (const [name, text, eyes, ears, next, run] of [
+  ['SKILL.md', skill, /^## 2b\. /m, /^## 2d\. Ears/m, /^## 3\. /m, 'node ~/.claude/skills/apanih-spill/sounds.mjs "$HOME/.apanih/runs/$NAME"'],
+  [chatPath, chat, /^## 3b\. /m, /^## 3c\. Ears/m, /^## Honesty rules/m, 'node ~/eyes/sounds.mjs "$HOME/runs/$NAME"'],
+]) {
+  const sec = text.slice(Math.max(0, text.search(ears)), Math.max(0, text.search(next)));
+  need(/audiomagic\/yamnet-onnx\/resolve\/f25b741c2f0bdc6d7e6db24b5fddda23347dbafd\n/.test(text) && /"\$H\/yamnet\.onnx"/.test(text) &&text.includes('d3835ffbbd4a1bb3e777f0ca217b5007907f5171dd5d17c4236b95b2af8f908e'), `${name}: setup downloads the pinned model revision and names its sha256`);
+  need(/ask the user, then download the pinned sound model/i.test(text) && /sha256sum[^\n]*yamnet\.onnx/.test(text), `${name}: the model download asks first and checks the sha256`);
+  need(text.search(eyes) >= 0 && text.search(eyes) < text.search(ears) && text.search(ears) < text.search(next), `${name}: the ears step sits after the eyes`);
+  need(sec.includes(run) && /every run that reaches here/i.test(sec) && /sounds\.md/.test(sec), `${name}: the ears run on every run and read sounds.md`);
+  need(/\*\*Words decide talking\.\*\*/.test(sec) && /\*\*Ears say what is under or between the words\.\*\*/.test(sec)
+    && /\*\*Eyes decide who\.\*\*[^\n]*narrator/.test(sec) && /\*\*Singing means lyrics\.\*\*/.test(sec), `${name}: the four blend rules`);
+  need(/never "music only"/.test(sec), `${name}: narration over music is never "music only"`);
+  need(/^- \*\*Beats\.\*\*[^\n]*\[sounds like [^\]\n]+\]/m.test(text), `${name}: beats carry bracketed sound marks`);
+  need(/"ears skipped: <why>"/.test(sec) && /^- [^\n]*sounds \([^\n]*"ears skipped/m.test(text), `${name}: "ears skipped" is said, and the pack carries a sounds line`);
+  need(/^- \*\*Caught and missed\.\*\*[^\n]*ears/m.test(text), `${name}: caught and missed draws on the ears`);
+  const tag = ears.source.match(/2d|3c/)[0];
+  need(new RegExp(`^- Wordless clip[^\\n]*and ${tag} first`, 'm').test(text) && new RegExp(`^- \\*\\*Watch it\\.\\*\\*[^\\n]*Always run the ears too \\(step ${tag}\\)`, 'm').test(text), `${name}: the wordless and just-watch paths run the ears`);
+  for (const sum of [MODEL_SHA, CLASSES_SHA]) need(sum && text.includes(sum), `${name}: names the sha256 sounds.mjs pins (${sum?.slice(0, 8)}…)`);
+}
+need(/cp "\$SK"\/\*\.mjs "\$SK"\/\*\.py ~\/eyes\//.test(chat), 'chat skill copies sounds.py with the scripts');
 for (const [name, text] of [['SKILL.md', skill], ['README.md', readme]]) {
   need(text.includes(NOTICE), `${name} carries the exact Required Notice line`);
 }

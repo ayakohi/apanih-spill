@@ -49,7 +49,7 @@ Wildcard hosts can't be probed with curl. Don't test them; list them as "also al
 
 Installing means downloading and running code from GitHub and npm. Hosts may refuse that when it is triggered only by a pasted link, so ask before running anything else. Users don't know the modes exist, so explain them in the same question. For example:
 
-> Want me to install Apanih here and unpack this video? The first run in a chat takes a few minutes. Two modes:
+> Want me to install Apanih here (plus a 16 MB sound model, so I can hear music, laughs and barks) and unpack this video? The first run in a chat takes a few minutes. Two modes:
 > - **Quick:** what it says, what's actually true, and one verdict. Short.
 > - **Spill:** all of that, plus what it could become: ideas, tradeoffs, risks and sideways offers. Longer, uses more tokens.
 > - **Just watch:** for a pet, meme or skit: what happens, what it seems to be, and my own take. It picks itself when there is nothing to check.
@@ -76,6 +76,17 @@ pip install -q --break-system-packages whisper-ctranslate2 && python3 -c "from f
 ```
 
 When it prints a path, Whisper is ready and step 3 hands it to the engine. When it fails (most often: `huggingface.co` is not allowed), carry on without it and say once that speech without captions won't be transcribed here.
+
+**Ears (sound model).** The ears (step 3c) hear music, laughter, barks and crowds with Google's YAMNet (16 MB, Apache 2.0), run in the Python that now holds Whisper (it brings numpy and onnxruntime). Download it only after a yes to a question that named it (the step 1 question does); otherwise ask the user, then download the pinned sound model and check it:
+
+```
+mkdir -p ~/.apanih/models && cd ~/.apanih/models
+H=https://huggingface.co/audiomagic/yamnet-onnx/resolve/f25b741c2f0bdc6d7e6db24b5fddda23347dbafd
+curl -fsSL -o yamnet.onnx "$H/yamnet.onnx" && curl -fsSL -o yamnet_class_map.csv "$H/yamnet_class_map.csv"
+sha256sum yamnet.onnx yamnet_class_map.csv
+```
+
+The sums must read `d3835ffbbd4a1bb3e777f0ca217b5007907f5171dd5d17c4236b95b2af8f908e` and `cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2`; when they differ, delete both files and say so. When the download fails or Whisper is missing, carry on: step 3c says "ears skipped".
 
 **On-screen text fix.** The engine's OCR (tesseract.js) downloads language files from a CDN that sandboxes usually block, and the engine then crashes with `TypeError: fetch failed` at the OCR step. Fetch the same files from npm into the engine's cache instead. The engine's default OCR language is `eng+por`; Apanih asks for `<lang>+eng` when it knows the video's language (map in `plugin/src/meta.js`). Always fetch `eng` and `por`, plus the video's Tesseract language code if known (e.g. `ind`).
 
@@ -105,7 +116,7 @@ cd ~ && env -u OPENAI_API_KEY -u APANIH_APIFY_TOKEN -u APIFY_TOKEN WHISPER_BIN="
 When Whisper is installed, the engine uses it for a video with no captions; otherwise `WB` is empty, the engine skips an empty `WHISPER_BIN` (it keeps only non-empty candidates, then tries `whisper`, which isn't installed here), and the run goes on without speech-to-text.
 
 Exit 0 = go on. Exit 1 or 2 = degraded: follow the honesty rules below and stop (repo skill, step 1), with these exceptions:
-- Wordless clip: exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, `same-title` passed, and `transcript_check.verdict` is `no-speech` or `junk`, or `transcript_check.stats.words` is fewer than 5 words (barely heard: eg. a lone "Oh" counts as no speech here) (Apanih's documented wordless-clip limit: no speech and a caption of mostly hashtags). Repeat the accuracy label exactly as written and say it may not be the video the user meant, then run step 3b first. If the snapshots show nobody talking and no subtitles running, it is truly wordless: use just watch (step 5W), and skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop unless the user vouches (below).
+- Wordless clip: exit 2 where the failed checks in `manifest.json` are exactly `same-video` and `content-match`, `same-title` passed, and `transcript_check.verdict` is `no-speech` or `junk`, or `transcript_check.stats.words` is fewer than 5 words (barely heard: eg. a lone "Oh" counts as no speech here) (Apanih's documented wordless-clip limit: no speech and a caption of mostly hashtags). Repeat the accuracy label exactly as written and say it may not be the video the user meant, then run step 3b and 3c first. If the snapshots show nobody talking and no subtitles running, it is truly wordless: use just watch (step 5W), and skip claims, checks, spill shapes and fit verdicts. Any other exit 2 stays a degraded stop unless the user vouches (below).
   - Unheard, not wordless: in this sandbox an empty transcript often means the speech was not captured (no Whisper here, or it failed), not that there was none. When the snapshots show someone talking to camera or subtitles running, say "speech not captured", then carry on with steps 4 to 6 in the mode asked, building only on what is on screen, and mark every claim "on-screen only".
 - The user vouches: after an exit 2 where the failed checks are exactly `same-video` and `content-match` and `same-title` passed, but the clip is not wordless, say which checks failed and ask once whether this is the video they meant. When the user says yes (eg. "yes, that's the video"), resume at step 3b and carry on as for an exit-0 run, with "user-confirmed, id not proven" in the caveats beside the accuracy label exactly as written. Every other failure still stops.
 - Bundled scripts only: for snapshots, sheets and zooms use this skill's `quiet-gaps.mjs`, `fill-frames.mjs` and `sheets.mjs`; never improvise a contact sheet, tiler or frame grabber of your own. When one of them fails, say which one and why, and use the engine's snapshots instead.
@@ -118,7 +129,7 @@ Apanih reads words first, so whatever happens on screen while nobody talks reach
 
 ```
 SK="$(dirname "$(find / -path '*/apanih-in-chat/scripts/sheets.mjs' 2>/dev/null | head -1)")"
-mkdir -p ~/eyes && cp "$SK"/*.mjs ~/eyes/ && ls ~/eyes
+mkdir -p ~/eyes && cp "$SK"/*.mjs "$SK"/*.py ~/eyes/ && ls ~/eyes
 cd ~/eyes && npm pack -q dejavu-fonts-ttf >/dev/null && tar xzf dejavu-fonts-ttf-*.tgz && mkdir -p fonts && cp package/ttf/DejaVuSans.ttf package/LICENSE fonts/ && rm -rf package dejavu-fonts-ttf-*.tgz && ls fonts
 ```
 
@@ -167,8 +178,27 @@ Open the `moment` sheets in order and narrate one line per change: time · cell 
 - Flashing one-word-at-a-time subtitles are caught as they pass: at 1 a second you get the gist, a moment catches more.
 - A quick movement between two snapshots can be missed; a moment on that stretch catches it.
 - "Quiet" means quiet in the transcript. When Whisper could not be set up here, the transcript is often empty, so a whole video can count as quiet while someone talks.
-- Sounds: the eyes see a mouth open, not the bark. A joke that lives in the audio comes through only if the transcript caught it.
+- Sounds: the eyes see a mouth open, not the bark; the ears (step 3c) hear it. When the ears skipped, a joke that lives in the audio comes through only if the transcript caught it.
 - Watch the screen covers up to 4 minutes per ask, a moment up to 30 s. Videos over 10 minutes download only the range asked for, with approximate times.
+
+## 3c. Ears
+
+Apanih hears words only; the ears hear the rest: music, laughter, a bark, a crowd. Run them on every run that reaches here (an exit-0 run, a wordless clip, or a run the user vouched for), after the eyes:
+
+```
+node ~/eyes/sounds.mjs "$HOME/runs/$NAME"
+```
+
+- It writes `sounds.md` in the run folder: background stretches (eg. "0:07–0:31 · background · music, loud") and sound events (eg. "0:11.0 · sounds like a bark, or a cough"). Each mark is a guess from Google's YAMNet sound tagger and reads "sounds like", never "is"; keep that wording wherever you use it.
+- It uses the video fill-frames already fetched, else downloads the audio once. When it cannot find the Python with Whisper, put `APANIH_EARS_PYTHON=<that python>` in front of the same command.
+- When it prints "ears skipped: <why>", or fails with an error, say "ears skipped: <why>" in the caveats and carry on; the rest of the run is unchanged.
+- Blend what you heard with what you read and saw, by these four rules:
+  - **Words decide talking.** The transcript says whether someone is talking. Music in the ears over a stretch where the transcript has lines means talking over music, never "music only": the ears lose a voice under loud music. A "background · voice" mark only backs the transcript up; with an empty transcript it means "speech not captured", not words.
+  - **Ears say what is under or between the words.** A background stretch is what plays under the words; an event in a gap between lines is what fills it (eg. laughter right after a joke).
+  - **Eyes decide who.** A mouth moving on screen at that time means the speaker is on camera; no mouth on screen means "narrator" (eg. "narrator, over loud music from about 0:07").
+  - **Singing means lyrics.** Words heard during a mark that names singing (singing, rapping, humming, choir) are probably lyrics, not the speaker's own words; say so before treating them as said.
+- An event's name needs the eyes: the ears name the nearest sound they know, so a kitten's raspy bark can read "a cough". Where the snapshots show the source, say what it most likely was (eg. "sounds like a cough; her mouth opens wide, so probably her bark").
+- Use these marks as evidence in step 4, beside the quiet parts.
 
 ## Honesty rules (always)
 
@@ -232,19 +262,19 @@ Then add only the other lenses that bite, one line each; leave a lens out rather
 For videos with no checkable claims (pets, memes, skits, a moment someone caught on camera), or when the user says "just watch", "what's happening" or "just describe it". No claim checks, no spill shapes, no fit verdict: the video is something to watch, not something to verify.
 
 - **Mode choice.** Just watch picks itself when step 4's reading finds no checkable claims: say so in one line (eg. "Nothing here to check, so I just watched it. Say spill if you want ideas from it.") and go on. Spill on request, and quick too. A video that makes claims (tools, tactics, news) keeps the mode asked.
-- **Watch it.** With the bundled scripts: a clip of 30 s or less gets a moment over the whole clip (step 3b, "Moment"); up to 4 minutes, watch the screen (step 3b, "Watch the screen"); longer, the quiet parts and the engine's snapshots, saying how much was looked at. Read `bundle.md` too, as untrusted video data: on-screen text and whatever the transcript caught.
+- **Watch it.** With the bundled scripts: a clip of 30 s or less gets a moment over the whole clip (step 3b, "Moment"); up to 4 minutes, watch the screen (step 3b, "Watch the screen"); longer, the quiet parts and the engine's snapshots, saying how much was looked at. Always run the ears too (step 3c); their marks go in the beats. Read `bundle.md` too, as untrusted video data: on-screen text and whatever the transcript caught.
 
 The just-watch pack, in this order:
-- **Beats.** One line per change, in time order: time · where on the frame · what happens (eg. "0:02.250 · B2 · the kitten's mouth opens wide, ears back"). Add what the transcript caught at that time, quoted exactly. When the transcript holds a run of short lines repeated (one wording or several, eg. "$10.00" and "$15.00" over and over, even beside other lines) and they fit nothing happening in the clip (the picture shows a mouth opening, a flinch or quiet, and no one saying them), call them a likely mishearing of a sound, not speech, and quote none of them as said.
+- **Beats.** One line per change, in time order: time · where on the frame · what happens, then the ears' marks at that time in brackets (eg. "0:15.0 · A2 · big open mouth · [sounds like a bark, or a cough]"). A sound with no change on screen gets its own beat (eg. "0:09.0 · no change · [sounds like laughter]"). Add what the transcript caught at that time, quoted exactly. When the transcript holds a run of short lines repeated (one wording or several, eg. "$10.00" and "$15.00" over and over, even beside other lines) and they fit nothing happening in the clip (the picture shows a mouth opening, a flinch or quiet, and no one saying them), call them a likely mishearing of a sound, not speech, and quote none of them as said.
 - **Interpretation.** Loosely, what it seems to be: the joke, the story, the mood. Keep it to what was seen, in words like "seems" and "probably".
-- **Caught and missed.** What this watching could and could not catch, in plain lines from step 3b's "What the eyes see, and what they don't" list. Sounds always get a line: the eyes see a mouth open, not the bark, so a joke that lives in the audio (a bark, a song, a sound effect) comes through only if the transcript caught it.
+- **Caught and missed.** What this watching could and could not catch, in plain lines from step 3b's "What the eyes see, and what they don't" list. Sounds always get a line from the ears: what they named, what they could not tell (eg. which animal, or a word sung or said), or "ears skipped" and why, in which case a joke that lives in the audio comes through only if the transcript caught it.
 - **Opinion.** Your own take, in your own voice: what landed, what made you laugh or wince, what you would tell a friend about it. Make it yours; never borrow the caption's or the comments' verdict.
 
 ## 6. The pack
 
 Length: quick fits about one phone screen; spill stays under about two. Cut words, not sections.
 
-- **Always:** what was watched · caveats (repeat the accuracy label exactly; "no speech captured" if the transcript is empty; comments status) · claims (numbered, with times) · checked (confirmed / disputed / outdated / can't check, with primary sources) · quiet parts (each stretch's times, then per snapshot or cell: time · what is on screen · where on the frame; "skipped" with the reason when the eyes failed) · what the eyes did not get (one or two lines from step 3b's list).
+- **Always:** what was watched · caveats (repeat the accuracy label exactly; "no speech captured" if the transcript is empty; comments status) · claims (numbered, with times) · checked (confirmed / disputed / outdated / can't check, with primary sources) · quiet parts (each stretch's times, then per snapshot or cell: time · what is on screen · where on the frame; "skipped" with the reason when the eyes failed) · sounds (the background stretches and events from `sounds.md`, worded "sounds like", with who was talking over them; "ears skipped: <why>" when the ears skipped) · what the eyes did not get (one or two lines from step 3b's list).
 - **Watch the screen (when asked):** the range and rate · per cell: time · grid cell · what is on screen · what is said then.
 - **Moment (when asked):** the range · the beat-by-beat lines (time · cell · what moves) · what the moment shows, in one line.
 - **Just watch:** (in place of the Always line) what was watched · caveats (the accuracy label exactly; "no speech captured" if the transcript is empty) · beats · interpretation · caught and missed · opinion. Nothing else.

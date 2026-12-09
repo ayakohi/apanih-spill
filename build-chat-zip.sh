@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Builds the claude.ai skill zip for apanih-in-chat: its SKILL.md plus the eyes scripts, copied from this
+# Builds the claude.ai skill zip for apanih-in-chat: its SKILL.md plus the eyes and ears scripts, copied from this
 # repo so both sides run the same code. Run from Git Bash in this folder: bash build-chat-zip.sh [out.zip]
 # Default output: F:/Downloads/apanih-in-chat.zip. Uses Windows tar.exe (forward-slash entries; claude.ai
 # rejects backslash paths).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${1:-F:/Downloads/apanih-in-chat.zip}"
-SCRIPTS=(quiet-gaps.mjs fill-frames.mjs sheets.mjs engine-ffmpeg.mjs platform.mjs)
+SCRIPTS=(quiet-gaps.mjs fill-frames.mjs sheets.mjs engine-ffmpeg.mjs platform.mjs sounds.mjs sounds.py)
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/apanih-in-chat/scripts"
 cp "$HERE/chat/apanih-in-chat/SKILL.md" "$WORK/apanih-in-chat/"

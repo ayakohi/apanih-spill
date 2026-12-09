@@ -1,5 +1,0 @@
-Warning: True color (24-bit) support not detected. Using a terminal with true color enabled will result in a better visual experience.
-Warning: tools.exclude in settings.json is deprecated and will be removed in 1.0. Migrate to Policy Engine: https://geminicli.com/docs/core/policy-engine/
-Ripgrep is not available. Falling back to GrepTool.
-Ready.
-gem exit 0
